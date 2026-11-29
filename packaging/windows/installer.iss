@@ -1,6 +1,6 @@
 ; Inno Setup 6 Script für Informatik Lernreise Kapitel 0 (Windows)
 #define MyAppName "Informatik Lernreise Kapitel 0"
-#define MyAppVersion "0.5.0"
+#define MyAppVersion "0.6.0"
 #define MyAppPublisher "HvH-Hansen (Hermann-von-Helmholtz-Realschule Wuppertal)"
 #define MyAppURL "https://github.com/HvH-Hansen/informatik-lernreise-kap0"
 #define MyAppExeName "Start_Lernreise.bat"
