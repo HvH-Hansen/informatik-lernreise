@@ -272,8 +272,9 @@ function doGet(e) {
     }
     return jsonResponse({
       ok: true,
-      service: 'Lernreise Archipel (Kapitel 0+)',
+      service: 'Lernreise Archipel (Kapitel 0–7)',
       schemaVersion: 3,
+      totalChaptersPlanned: 8,
       status: 'aktiv',
       supportsLoad: true,
       dynamicChapters: true

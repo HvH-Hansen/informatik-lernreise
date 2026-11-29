@@ -271,7 +271,18 @@ details.teacher summary{cursor:pointer;font-weight:600}
 .isl-btn .i-txt small{font-size:12.5px;color:var(--muted)}
 .boat-bridge{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:14px;background:linear-gradient(135deg,#dff2fc,#e7e5ff);border:1.5px solid #a8c7e4}
 .boat-mini-svg{width:84px;height:48px;flex:none;display:block}
-.isl-soon{padding:8px 12px;border-radius:12px;border:1.5px dashed var(--line);background:var(--surface-2);color:var(--muted);font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.isl-soon{min-height:54px;padding:8px 13px;border-radius:14px;border:1.5px dashed var(--line);background:var(--surface-2);color:var(--muted);font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:border-color var(--m-in) var(--ease),color var(--m-in) var(--ease),transform var(--m-in) var(--ease)}
+.isl-soon:hover{border-color:var(--blue);color:var(--ink);transform:translateY(-1px)}
+
+/* 8-Insel-Roadmap & Charakter-Evolution */
+.world-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.world-card{border:1.5px dashed var(--line);border-radius:14px;padding:14px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px;font-size:13.5px;opacity:.76}
+.world-card.live{border-style:solid;border-color:#88b8e0;background:linear-gradient(180deg,#ffffff,#f3f8ff);opacity:1;box-shadow:0 3px 0 #d0e1f2}
+.world-card.live.k1{border-color:#9e92ee;background:linear-gradient(180deg,#ffffff,#f4f2ff);box-shadow:0 3px 0 #d5cff7}
+.world-card .wc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gear-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.gear-chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--blue-soft);color:var(--blue);border:1px solid #b5cbe8}
+.avatar-circle svg{width:68px;height:68px;display:block}
 
 /* Hafen-Steg & Boot auf SVG-Karten */
 .harbor-dock{cursor:pointer;outline:none}
@@ -478,10 +489,17 @@ const AVATARS = [
   {id:'pinguin',emoji:'🐧', name:'Klick-Pinguin'}
 ];
 
-const ISLANDS = [
-  {id:'kap0', name:'Mediatown', chapter:'Kapitel 0', subtitle:'Grundlagen am PC', icon:'🏝️', badge:'Insel 1'},
-  {id:'kap1', name:'Systemia',  chapter:'Kapitel 1', subtitle:'Informatiksysteme', icon:'🎮', badge:'Insel 2 · 3D/Pixel'}
+const WORLD_CHAPTERS = [
+  {id:'kap0', num:0, name:'Mediatown',   chapter:'Kapitel 0', topic:'Vorkurs Medienbildung', pages:'S. 11–24', icon:'🏝️', badge:'Insel 0', era:'Pastell-Claymorphism', bootVision:'Holz-Floß → Medien-Segler', charTitle:'Medien-Entdecker', status:'live'},
+  {id:'kap1', num:1, name:'Systemia',    chapter:'Kapitel 1', topic:'Informatiksysteme', pages:'S. 25–44', icon:'🎮', badge:'Insel 1 · 3D/Pixel', era:'Pixel-Art × 3D-Voxel', bootVision:'EVA-Kutter → System-Kreuzer', charTitle:'Systemia-Techniker', status:'live'},
+  {id:'kap2', num:2, name:'Bit-Atoll',   chapter:'Kapitel 2', topic:'Daten & Codierung (Bits, Bytes, ASCII)', pages:'S. 45–62', icon:'💡', badge:'Insel 2', era:'Binär-Leuchtfeuer (0/1)', bootVision:'Binär-Funker (Signal-Mast)', charTitle:'Binär-Funker', status:'upcoming'},
+  {id:'kap3', num:3, name:'Kryptonia',   chapter:'Kapitel 3', topic:'Verschlüsselungsverfahren', pages:'S. 63–74', icon:'🗝️', badge:'Insel 3', era:'Chiffrier-Atelier', bootVision:'Chiffrier-Schiff (Drehscheibe)', charTitle:'Code-Knacker', status:'upcoming'},
+  {id:'kap4', num:4, name:'Algorithma',  chapter:'Kapitel 4', topic:'Algorithmen, Schleifen & Verzweigung', pages:'S. 75–92', icon:'⚙️', badge:'Insel 4', era:'Isometrische Logik-Insel', bootVision:'Logik-Autopilot', charTitle:'Ablauf-Lotse', status:'upcoming'},
+  {id:'kap5', num:5, name:'Block-Hafen', chapter:'Kapitel 5', topic:'Programmieren mit Scratch', pages:'S. 93–122', icon:'🧩', badge:'Insel 5', era:'3D-Code-Blöcke & Arcade', bootVision:'Block-Baukasten-Schiff', charTitle:'Block-Baumeister', status:'upcoming'},
+  {id:'kap6', num:6, name:'Neuronia',    chapter:'Kapitel 6', topic:'Automatisierte Prozesse & KI', pages:'S. 123–140', icon:'🤖', badge:'Insel 6', era:'Neon-KI-Netzwerk', bootVision:'KI-Co-Pilot-Schiff', charTitle:'KI-Navigator', status:'upcoming'},
+  {id:'kap7', num:7, name:'Kosmopolis',  chapter:'Kapitel 7', topic:'Informatik, Mensch & Gesellschaft', pages:'S. 141–155', icon:'🌍', badge:'Insel 7', era:'Solarpunk-Zukunftswelt', bootVision:'Solarpunk-Forschungsschiff', charTitle:'Informatik-Botschafter', status:'upcoming'}
 ];
+const ISLANDS = WORLD_CHAPTERS.filter(w => w.status === 'live').map(w => Object.assign({}, w, {subtitle:w.topic}));
 
 const KAP0_STATIONS = [
   {
@@ -595,7 +613,7 @@ const BOAT_UPGRADES = [
   {stId:'1.4', island:'kap1', icon:'🔐', name:'Tresor-Bugschild'},
   {stId:'1.5', island:'kap1', icon:'☁️', name:'Cloud-Topsegel'},
   {stId:'1.6', island:'kap1', icon:'🧭', name:'Pfad-Kompass (D:\\)'},
-  {stId:'1.7', island:'kap1', icon:'👑', name:'Flaggschiff-Krone'}
+  {stId:'1.7', island:'kap1', icon:'🚩', name:'Systemia-Stern-Wimpel'}
 ];
 
 const ACHIEVEMENTS = [
@@ -607,16 +625,16 @@ const ACHIEVEMENTS = [
   {id:'s05',        icon:'🔎', title:'Fakten-Detektiv',   desc:'Station 0.5 (Detektiv-Labor) komplett gestempelt.'},
   {id:'s06',        icon:'📽️', title:'Bühnen-Star',       desc:'Station 0.6 (Show-Bühne) komplett gestempelt.'},
   {id:'master',     icon:'🏆', title:'Mediatown-Profi',   desc:'Alle 6 Stationen von Kapitel 0 gestempelt!'},
-  {id:'sail',       icon:'⛵', title:'Auf nach Systemia', desc:'Erste Station auf Insel 2 (Kapitel 1) gestartet.'},
+  {id:'sail',       icon:'⛵', title:'Auf nach Systemia', desc:'Erste Station auf Insel 1 (Kapitel 1) gestartet.'},
   {id:'s11',        icon:'⚡', title:'EVA-Lotse',         desc:'Station 1.1 (EVA-Hafen) komplett gestempelt.'},
   {id:'s12',        icon:'🔧', title:'PC-Schrauber',      desc:'Station 1.2 (Bauteile-Werkstatt) komplett gestempelt.'},
   {id:'s13',        icon:'📱', title:'System-Berater',    desc:'Station 1.3 (System-Markt) komplett gestempelt.'},
   {id:'s14',        icon:'🔐', title:'Passwort-Schmied',  desc:'Station 1.4 (Passwort-Tresor) komplett gestempelt.'},
   {id:'s15',        icon:'☁️', title:'Cloud-Kapitän',     desc:'Station 1.5 (Cloud-Turm) komplett gestempelt.'},
   {id:'s16',        icon:'🗂️', title:'Pfad-Navigator',    desc:'Station 1.6 (Ordner-Archiv) komplett gestempelt.'},
-  {id:'s17',        icon:'👑', title:'System-Gipfelst.',  desc:'Station 1.7 (System-Gipfel) komplett gestempelt.'},
+  {id:'s17',        icon:'🚩', title:'System-Gipfelst.',  desc:'Station 1.7 (System-Gipfel) komplett gestempelt.'},
   {id:'master1',    icon:'🎮', title:'Systemia-Meister',  desc:'Alle 7 Stationen von Kapitel 1 gestempelt!'},
-  {id:'grandmaster',icon:'🌟', title:'Archipel-Legende',  desc:'Alle 13 Stationen auf beiden Inseln gemeistert!'}
+  {id:'grandmaster',icon:'🌟', title:'Archipel-Pionier',  desc:'Alle 13 Stationen von Mediatown & Systemia gemeistert (Kap. 2–7 folgen)!'}
 ];
 
 /* ================= State & Sync ================= */
@@ -710,13 +728,41 @@ function computeBoatState(list){
       if (u.island === 'kap0') kap0Count++; else kap1Count++;
     }
   });
+  const era = level === 0 ? 0 : (kap1Count > 0 ? 2 : 1);
   const rankName = level === 0 ? 'Holz-Floß'
-    : level <= 3 ? 'Paddel-Entdecker'
-    : level <= 6 ? 'Technik-Segler'
-    : level <= 9 ? 'System-Kreuzer'
-    : level <= 12 ? 'Pixel-Fregatte'
-    : 'Informatik-Flaggschiff';
-  return {level, maxLevel:BOAT_UPGRADES.length, kap0Count, kap1Count, rankName, earned};
+    : level <= 3 ? 'Paddel-Kahn'
+    : level <= 6 ? 'Medien-Segler'
+    : level <= 9 ? 'EVA-Kutter'
+    : level <= 12 ? 'Pixel-Katamaran'
+    : 'System-Kreuzer';
+  return {level, maxLevel:BOAT_UPGRADES.length, era, maxEra:8, kap0Count, kap1Count, rankName, earned};
+}
+
+function computeCharacterState(stamps, kap1Started, kap1Done){
+  if (kap1Done){
+    return {level:3, title:'Systemia-Techniker', nextHint:'Nächste Stufe auf Insel 2 (Bit-Atoll): Binär-Funker', gear:['🧭 Kompass-Ring','🕶️ Pixel-Visier','📡 Funk-Antenne']};
+  }
+  if (kap1Started || stamps >= 6){
+    return {level:2, title:'System-Scout', nextHint:'Meistere Kapitel 1 für Systemia-Techniker', gear:['🧭 Kompass-Ring','🕶️ Pixel-Visier']};
+  }
+  if (stamps >= 1){
+    return {level:1, title:'Medien-Entdecker', nextHint:'Starte Kapitel 1 für System-Scout', gear:['🧭 Kompass-Ring']};
+  }
+  return {level:0, title:'Neuling', nextHint:'Hol dir deinen 1. Stempel für Medien-Entdecker', gear:[]};
+}
+
+function buildCompanionSVG(ch, av){
+  const lv = (ch && ch.level) || 0;
+  const ring = lv >= 2 ? '#5b46e8' : lv === 1 ? '#1a74ae' : '#15303f';
+  return `<svg viewBox="0 0 60 60" aria-hidden="true">
+    ${lv >= 3 ? '<circle cx="30" cy="30" r="27" fill="none" stroke="#00a888" stroke-width="2.5" stroke-dasharray="5 3"/>' : ''}
+    ${lv >= 3 ? '<line x1="30" y1="9" x2="30" y2="2" stroke="#d89c14" stroke-width="2.5" stroke-linecap="round"/><circle cx="30" cy="2.5" r="2.5" fill="#ffd43b"/>' : ''}
+    <circle cx="30" cy="30" r="22" fill="#ffffff" stroke="${ring}" stroke-width="${lv >= 2 ? 3.5 : 2.5}"/>
+    <text x="30" y="37" text-anchor="middle" font-size="24">${av ? av.emoji : '🦊'}</text>
+    ${lv >= 2 ? '<rect x="17" y="14" width="26" height="5" rx="2.5" fill="#5b46e8" stroke="#7ef9d4" stroke-width="1"/>' : ''}
+    ${lv === 1 ? '<circle cx="46" cy="46" r="7" fill="#1a74ae" stroke="#fff" stroke-width="1.5"/><text x="46" y="49" text-anchor="middle" font-size="9" fill="#fff">★</text>' : ''}
+    ${lv >= 2 ? '<circle cx="46" cy="46" r="7" fill="#00a888" stroke="#fff" stroke-width="1.5"/><text x="46" y="49.5" text-anchor="middle" font-size="9" fill="#fff">⚡</text>' : ''}
+  </svg>`;
 }
 
 function getOverview(){
@@ -757,9 +803,10 @@ function getOverview(){
   const nextKap1 = kap1List.length ? (kap1List.find(x => !x.pr.star1) || kap1List[kap1List.length - 1]).st : nextKap0;
   const nextStation = (list.find(x => !x.pr.star1) || list[list.length - 1]).st;
   const boat = computeBoatState(list);
+  const character = computeCharacterState(stamps, ach.sail, ach.master1);
 
   return {
-    list, byId, stamps, stars, maxStars:STATIONS.length * 3, ach, nextStation, boat,
+    list, byId, stamps, stars, maxStars:STATIONS.length * 3, ach, nextStation, boat, character,
     byIsland:{
       kap0:{list:kap0List, stamps:kap0Stamps, total:kap0List.length, stars:kap0List.reduce((a,x)=>a+x.pr.stars,0), maxStars:kap0List.length*3, next:nextKap0},
       kap1:{list:kap1List, stamps:kap1Stamps, total:kap1List.length, stars:kap1List.reduce((a,x)=>a+x.pr.stars,0), maxStars:kap1List.length*3, next:nextKap1}
@@ -975,7 +1022,7 @@ function buildBoatSVG(boat, av, opts){
         <circle cx="135" cy="22" r="4" fill="#ffffff" opacity=".7"/>
       ` : ''}
       ${e['1.7'] ? `
-        <polygon points="121,14 126,6 131,12 136,6 141,14" fill="#ffd43b" stroke="#a66c00" stroke-width="1.5"/>
+        <polygon points="134,26 164,33 134,40" fill="#ffd43b" stroke="#a66c00" stroke-width="1.5"/>
       ` : ''}
     ` : ''}
 
@@ -1057,7 +1104,7 @@ function buildBoatSVG(boat, av, opts){
         <text y="5" text-anchor="middle" font-size="16">${av ? av.emoji : '🦊'}</text>
       </g>
     `}
-    ${k1All ? `<text x="22" y="34" font-family="Silkscreen,sans-serif" font-size="11" fill="#5b46e8">MAX LVL</text>` : ''}
+    ${(!mini && boat && boat.era > 0) ? `<text x="16" y="30" font-family="Silkscreen,sans-serif" font-size="10.5" fill="#5b46e8">ÄRA ${boat.era}/8</text>` : ''}
   </svg>`;
 }
 
@@ -1138,11 +1185,8 @@ function buildMapKap0SVG(ov){
         <text y="5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="12.5" fill="#ffffff">⛵ Nach Systemia →</text>
       </g>
     </g>
-    <g class="companion" transform="translate(${curSt.x + 36},${curSt.y - 28})">
-      <g class="companion-inner">
-        <circle r="20" fill="#fff" stroke="#15303f" stroke-width="2.5"/>
-        <text y="7" text-anchor="middle" font-size="24">${av.emoji}</text>
-      </g>
+    <g class="companion" transform="translate(${curSt.x + 12},${curSt.y - 54})">
+      <g class="companion-inner" transform="scale(0.85)">${buildCompanionSVG(ov.character, av)}</g>
     </g>
   </svg>`;
 }
@@ -1287,17 +1331,14 @@ function buildMapKap1SVG(ov){
         <text y="5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="12.5" fill="#ffffff">← ⛵ Mediatown</text>
       </g>
     </g>
-    <!-- Nebel-Ausblick Kapitel 2 -->
-    <g transform="translate(918,558)" opacity=".88">
-      <rect x="-70" y="-16" width="140" height="32" rx="14" fill="#171c3a" stroke="#7ef9d4" stroke-width="1.5" stroke-dasharray="5 4"/>
-      <text y="4" text-anchor="middle" font-family="Silkscreen,sans-serif" font-size="10.5" fill="#7ef9d4">KAP.2 BALD...</text>
+    <!-- Ausblick Insel 2: Bit-Atoll (Kapitel 2) -->
+    <g transform="translate(908,558)" opacity=".9">
+      <rect x="-80" y="-16" width="160" height="32" rx="14" fill="#171c3a" stroke="#7ef9d4" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text y="4" text-anchor="middle" font-family="Silkscreen,sans-serif" font-size="10" fill="#7ef9d4">BIT-ATOLL (KAP.2)</text>
     </g>
     <!-- Begleiter -->
-    <g class="companion" transform="translate(${curSt.x + 36},${curSt.y - 28})">
-      <g class="companion-inner">
-        <circle r="20" fill="#fff" stroke="#171c3a" stroke-width="2.5"/>
-        <text y="7" text-anchor="middle" font-size="24">${av.emoji}</text>
-      </g>
+    <g class="companion" transform="translate(${curSt.x + 12},${curSt.y - 54})">
+      <g class="companion-inner" transform="scale(0.85)">${buildCompanionSVG(ov.character, av)}</g>
     </g>
   </svg>`;
 }
@@ -1503,7 +1544,7 @@ function renderHeader(ov){
       h('div', {class:'hub-logo'}, view.island === 'kap1' ? '🎮' : '💻'),
       h('div', {},
         h('h1', {id:'island-heading', tabindex:'-1'}, `${curIsl.name} · ${curIsl.chapter}`),
-        h('small', {}, `${curIsl.subtitle} · ⛵ ${ov.boat.rankName} (${ov.boat.level}/${ov.boat.maxLevel})`))),
+        h('small', {}, `${curIsl.subtitle} · ⛵ ${ov.boat.rankName} (Ära ${ov.boat.era}/8) · ${ov.character.title}`))),
     h('nav', {class:'tabs', 'aria-label':'Bereiche'},
       h('button', {type:'button', class:'tab-btn' + (view.tab === 'map' ? ' active' : ''), 'aria-pressed':String(view.tab === 'map'), onclick:() => { view.tab = 'map'; renderApp(); }}, '🗺️ Lernlandkarte'),
       h('button', {type:'button', class:'tab-btn' + (view.tab === 'passport' ? ' active' : ''), 'aria-pressed':String(view.tab === 'passport'), onclick:() => { view.tab = 'passport'; renderApp(); }}, '🪪 Stempelpass & Boot'),
@@ -1511,7 +1552,7 @@ function renderHeader(ov){
     h('div', {class:'stats-pills'},
       h('span', {class:'pill gold'}, `🏅 ${ov.stamps}/${STATIONS.length} Stempel`),
       h('span', {class:'pill gold'}, `⭐ ${ov.stars}/${ov.maxStars}`),
-      h('button', {type:'button', class:'pill user', title:'Kind wechseln / Profil', onclick:() => switchUser()}, `${av.emoji} ${student.vorname} ${student.initial}. (${student.klasse})`)));
+      h('button', {type:'button', class:'pill user', title:`Kind wechseln / Profil (${ov.character.title})`, onclick:() => switchUser()}, `${av.emoji} ${student.vorname} ${student.initial}. (${student.klasse})`)));
 }
 
 function renderArchipelagoBar(ov){
@@ -1519,12 +1560,13 @@ function renderArchipelagoBar(ov){
   const k0 = ov.byIsland.kap0, k1 = ov.byIsland.kap1;
   const otherIsl = view.island === 'kap0' ? 'kap1' : 'kap0';
   const otherName = otherIsl === 'kap1' ? 'Systemia' : 'Mediatown';
+  const liveCount = ISLANDS.length;
 
   return h('section', {class:'archipelago-bar', 'aria-label':'Insel-Archipel und Wissens-Boot'},
     h('button', {type:'button', class:'isl-btn' + (view.island === 'kap0' ? ' active' : ''), 'aria-pressed':String(view.island === 'kap0'), onclick:() => sailToIsland('kap0')},
       h('span', {class:'i-em'}, '🏝️'),
       h('span', {class:'i-txt'},
-        h('b', {}, 'Insel 1: Mediatown'),
+        h('b', {}, 'Insel 0: Mediatown'),
         h('small', {}, `Kapitel 0 · ${k0.stamps}/${k0.total} Stempel`))),
     h('div', {class:'boat-bridge'},
       h('div', {class:'boat-mini-svg', html:buildBoatSVG(ov.boat, av, {mini:true})}),
@@ -1532,9 +1574,9 @@ function renderArchipelagoBar(ov){
     h('button', {type:'button', class:'isl-btn' + (view.island === 'kap1' ? ' active' : ''), 'aria-pressed':String(view.island === 'kap1'), onclick:() => sailToIsland('kap1')},
       h('span', {class:'i-em'}, '🎮'),
       h('span', {class:'i-txt'},
-        h('b', {}, 'Insel 2: Systemia ', h('span', {class:'pixel-tag'}, '3D·PIXEL')),
+        h('b', {}, 'Insel 1: Systemia ', h('span', {class:'pixel-tag'}, '3D·PIXEL')),
         h('small', {}, `Kapitel 1 · ${k1.stamps}/${k1.total} Stempel`))),
-    h('div', {class:'isl-soon', title:'Weitere Kapitel folgen bald!'}, '🌫️ Insel 3 (Kap. 2)'));
+    h('button', {type:'button', class:'isl-soon', title:'Alle 8 Inseln (Kapitel 0–7) im Stempelpass ansehen', onclick:() => { view.tab = 'passport'; renderApp(); }}, `🧭 Weltreise (${liveCount}/${WORLD_CHAPTERS.length}) →`));
 }
 
 function renderMapView(ov){
@@ -1555,7 +1597,7 @@ function renderMapView(ov){
   const bannerHtml = islandDone
     ? (view.island === 'kap0'
         ? '🏆 Wahnsinn! Du hast Mediatown (Kapitel 0) komplett gemeistert! Segle jetzt weiter nach <b>Systemia (Kapitel 1)</b>!'
-        : '👑 Unglaublich! Du hast Systemia (Kapitel 1) komplett erobert – dein Wissens-Boot ist jetzt maximal ausgebaut!')
+        : '👑 Unglaublich! Du hast Systemia (Kapitel 1) komplett gemeistert – dein Boot ist bereit für Insel 2: <b>Bit-Atoll</b>!')
     : `Nächstes Ziel: <b>${curIslData.next.id} ${curIslData.next.place}</b> (${curIslData.next.title}). Klicke auf eine Station!`;
 
   const legendEl = view.island === 'kap1'
@@ -1633,14 +1675,20 @@ function renderMapView(ov){
 
 function renderPassportView(ov){
   const av = AVATARS.find(a => a.id === meta.avatar) || AVATARS[0];
+  const ch = ov.character;
 
   const left = h('section', {class:'pp-card'},
     h('h2', {}, '🪪 Computer-Führerschein'),
     h('div', {class:'avatar-stage'},
-      h('div', {class:'avatar-circle'}, av.emoji),
+      h('div', {class:'avatar-circle', html:buildCompanionSVG(ch, av)}),
       h('div', {},
         h('b', {style:'font-size:20px;display:block'}, `${student.vorname} ${student.initial}.`),
-        h('span', {style:'color:var(--muted);font-size:15px'}, `Klasse ${student.klasse} · ${av.name}`))),
+        h('span', {style:'color:var(--muted);font-size:14.5px;display:block'}, `Klasse ${student.klasse} · ${av.name}`),
+        h('span', {style:'color:var(--blue);font-size:13.5px;font-weight:700'}, `Stufe ${ch.level}: ${ch.title}`))),
+    ch.gear.length
+      ? h('div', {class:'gear-row'}, ch.gear.map(g => h('span', {class:'gear-chip'}, g)))
+      : null,
+    h('p', {style:'font-size:13px;color:var(--muted);margin-top:-8px'}, ch.nextHint),
     h('div', {},
       h('p', {style:'font-size:14px;font-weight:600;margin-bottom:8px'}, 'Wähle deinen Reise-Begleiter:'),
       h('div', {class:'avatar-picker'}, AVATARS.map(a =>
@@ -1657,11 +1705,11 @@ function renderPassportView(ov){
   const shipCard = h('section', {class:'ship-card'},
     h('div', {class:'row', style:'justify-content:space-between'},
       h('h2', {}, `⛵ Dein Wissens-Boot: ${ov.boat.rankName}`),
-      h('span', {class:'pill gold'}, `${ov.boat.level}/${ov.boat.maxLevel} Upgrades`)),
+      h('span', {class:'pill gold'}, `Ära ${ov.boat.era}/${ov.boat.maxEra} · ${ov.boat.level}/${ov.boat.maxLevel} Upgrades`)),
     h('div', {class:'ship-stage'},
       h('div', {class:'ship-svg-wrap', html:buildBoatSVG(ov.boat, av)}),
       h('div', {style:'display:flex;flex-direction:column;gap:10px'},
-        h('p', {style:'font-size:15px;color:#274454'}, 'Mit jedem Stations-Stempel wächst dein Schiff sichtbar um ein Informatik-Bauteil:'),
+        h('p', {style:'font-size:15px;color:#274454'}, 'Mit jedem Stations-Stempel wächst dein Schiff weiter – und mit den nächsten Kapiteln (2–7) kommen Binär-Funker, Chiffre & KI-Module dazu:'),
         h('div', {class:'ship-upgrades'}, BOAT_UPGRADES.map(u => {
           const on = !!ov.boat.earned[u.stId];
           return h('div', {class:'up-chip' + (on ? ' on' : '') + (u.island === 'kap1' ? ' k1' : '')},
@@ -1670,6 +1718,22 @@ function renderPassportView(ov){
               h('div', {}, u.name),
               h('small', {style:'color:var(--muted);font-weight:400'}, on ? `✓ Stempel ${u.stId}` : `Offen (${u.stId})`)));
         })))));
+
+  const worldCards = WORLD_CHAPTERS.map(w => {
+    const isLive = w.status === 'live';
+    const islStats = isLive ? ov.byIsland[w.id] : null;
+    return h('div', {class:'world-card' + (isLive ? ' live' : '') + (w.id === 'kap1' ? ' k1' : '')},
+      h('div', {class:'wc-top'},
+        h('b', {style:'font-family:var(--f-display);font-size:16px'}, `${w.icon} ${w.num}. ${w.name}`),
+        h('span', {class:'pill', style:'min-height:auto;padding:2px 8px;font-size:11.5px'},
+          isLive && islStats ? `${islStats.stamps}/${islStats.total}` : w.pages)),
+      h('div', {style:'font-weight:600;color:var(--ink)'}, `${w.chapter}: ${w.topic}`),
+      h('small', {style:'color:var(--muted)'}, `Welt: ${w.era}`),
+      h('small', {style:'color:var(--muted)'}, `Boot: ${w.bootVision} · Charakter: ${w.charTitle}`),
+      isLive
+        ? h('button', {type:'button', class:'btn small ghost', style:'margin-top:4px;align-self:flex-start', onclick:() => sailToIsland(w.id)}, `⛵ Zu ${w.name}`)
+        : h('small', {style:'color:var(--muted);font-weight:600;margin-top:4px'}, '🌫️ Folgt im Buchverlauf'));
+  });
 
   const renderSlot = ({st, pr}) => {
     const dt = pr.stampDate ? new Date(pr.stampDate).toLocaleDateString('de-DE') : '';
@@ -1691,8 +1755,9 @@ function renderPassportView(ov){
 
   const right = h('div', {style:'display:flex;flex-direction:column;gap:24px'},
     shipCard,
-    h('section', {class:'pp-card'}, h('h2', {}, `🏝️ Insel 1 · Mediatown (${ov.byIsland.kap0.stamps}/${ov.byIsland.kap0.total} Stempel)`), h('div', {class:'stamps-grid'}, ov.byIsland.kap0.list.map(renderSlot))),
-    h('section', {class:'pp-card'}, h('h2', {}, `🎮 Insel 2 · Systemia (${ov.byIsland.kap1.stamps}/${ov.byIsland.kap1.total} Stempel)`), h('div', {class:'stamps-grid'}, ov.byIsland.kap1.list.map(renderSlot))),
+    h('section', {class:'pp-card'}, h('h2', {}, '🧭 Die 8 Inseln deiner Informatik-Reise (Kapitel 0–7)'), h('div', {class:'world-grid'}, worldCards)),
+    h('section', {class:'pp-card'}, h('h2', {}, `🏝️ Insel 0 · Mediatown (${ov.byIsland.kap0.stamps}/${ov.byIsland.kap0.total} Stempel)`), h('div', {class:'stamps-grid'}, ov.byIsland.kap0.list.map(renderSlot))),
+    h('section', {class:'pp-card'}, h('h2', {}, `🎮 Insel 1 · Systemia (${ov.byIsland.kap1.stamps}/${ov.byIsland.kap1.total} Stempel)`), h('div', {class:'stamps-grid'}, ov.byIsland.kap1.list.map(renderSlot))),
     h('section', {class:'pp-card'}, h('h2', {}, '🏆 Abzeichen auf deiner Reise'), h('div', {class:'badges-grid'}, achCards)));
 
   return h('div', {class:'pp-grid'}, left, right);
