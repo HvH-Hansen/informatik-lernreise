@@ -1,6 +1,6 @@
 # Mediatown – Informatik Lernreise Kapitel 0 (Klasse 5/6)
 
-[![Version](https://img.shields.io/badge/Version-v0.4.0-3730a3)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-v0.5.0-3730a3)](CHANGELOG.md)
 [![Lizenz](https://img.shields.io/badge/Lizenz-MIT-16a34a)](LICENSE)
 [![Plattformen](https://img.shields.io/badge/Plattformen-Web%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-0284c7)](https://github.com/HvH-Hansen/informatik-lernreise-kap0/releases)
 [![GitHub Pages](https://img.shields.io/badge/Live-GitHub%20Pages-0284c7)](https://hvh-hansen.github.io/informatik-lernreise-kap0/)

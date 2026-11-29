@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an der **Informatik Lernreise Kapitel 0** werden 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/) im Vorab-Stadium (`0.y.z`: neue Funktionsblöcke erhöhen `minor`, Fehlerbehebungen und Dokumentations-Updates erhöhen `patch`).
 
 <!-- AUTO-CHANGELOG:START -->
+## [0.5.0] - 2026-11-29 (`2efa32b`)
+
+### Hinzugefügt
+- **feat(kap1):** Insel 2 Systemia (Kapitel 1), Wissens-Boot und zukunftssicheres Google-Sheets-Backend
+
 ## [0.4.0] - 2026-11-27
 
 ### Hinzugefügt
