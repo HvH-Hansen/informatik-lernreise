@@ -35,6 +35,7 @@ for (let ch = 0; ch <= 7; ch++) {
   assert.ok(indexHtml.includes(`id:'kap${ch}'`), `index.html WORLD_CHAPTERS must include kap${ch}`);
 }
 assert.ok(indexHtml.includes('computeCharacterState'), 'index.html must include character evolution');
+assert.ok(indexHtml.includes('<svg width="60" height="60" viewBox="0 0 60 60"'), 'Companion SVG must specify explicit 60x60 size for nested map SVG');
 assert.ok(indexHtml.includes('Bit-Atoll'), 'index.html must reference Kap 2 Bit-Atoll');
 assert.ok(!indexHtml.includes('MAX LVL'), 'Boat must not show premature MAX LVL after Chapter 1');
 
