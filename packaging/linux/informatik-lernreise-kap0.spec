@@ -1,5 +1,5 @@
 Name:           informatik-lernreise-kap0
-Version:        0.6.0
+Version:        0.6.1
 Release:        1%{?dist}
 Summary:        Interaktive Informatik-Lernreise Kapitel 0 (Klasse 5/6)
 
