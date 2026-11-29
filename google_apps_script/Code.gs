@@ -1,31 +1,29 @@
-// Google Apps Script Backend für: Lernreise Kapitel 0 (Informatik Klasse 5/6)
-// Unterstützt automatisches Speichern (Übersicht + Spielstände) UND Wiederherstellen über Klasse|Vorname|Initial.
+// Google Apps Script Backend für: Lernreise Archipel (Kapitel 0, 1 & zukünftige Kapitel)
+// Vollständig rückwärts- & vorwärtskompatibel (erhält bestehende Kinder-Daten, eigene Lehrkraft-Spalten
+// und ergänzt neue Kapitel-/Stations-Spalten automatisch vor "Abzeichen").
 // Anleitung: Siehe ANLEITUNG_Google_Sheets_Anbindung.md
 
 var SHEET_NAME = 'Übersicht';
 var STATE_SHEET_NAME = 'Spielstaende';
+var STATE_CHUNK_SIZE = 45000; // Sicher unter dem 50.000-Zeichen-Limit pro Google-Sheets-Zelle
 
-var HEADERS = [
-  'Schüler-ID',
-  'Klasse',
-  'Vorname',
-  'Initial',
-  'Stempel',
-  'Sterne',
-  '0.1 Fachbegriffe',
-  '0.2 Maus & Tastatur',
-  '0.3 Arbeiten am PC',
-  '0.4 Textverarbeitung',
-  '0.5 Infos im Internet',
-  '0.6 Präsentation',
-  'Abzeichen',
-  'Letzte Abgabe',
-  'Rohdaten (JSON)'
-];
+var DEFAULT_STATION_LABELS = {
+  '0.1': '0.1 Fachbegriffe',
+  '0.2': '0.2 Maus & Tastatur',
+  '0.3': '0.3 Arbeiten am PC',
+  '0.4': '0.4 Textverarbeitung',
+  '0.5': '0.5 Infos im Internet',
+  '0.6': '0.6 Präsentation',
+  '1.1': '1.1 EVA-Prinzip',
+  '1.2': '1.2 PC-Bauteile',
+  '1.3': '1.3 Hard- & Software',
+  '1.4': '1.4 Passwörter',
+  '1.5': '1.5 Speichermedien',
+  '1.6': '1.6 Dateimanager',
+  '1.7': '1.7 Kapitel-Check'
+};
 
 var STATE_HEADERS = ['Schüler-ID', 'Aktualisiert', 'Spielstand (JSON)'];
-var STATION_IDS = ['0.1', '0.2', '0.3', '0.4', '0.5', '0.6'];
-var STATION_ACH = { '0.1': 's01', '0.2': 's02', '0.3': 's03', '0.4': 's04', '0.5': 's05', '0.6': 's06' };
 
 function jsonResponse(obj) {
   return ContentService
@@ -37,19 +35,105 @@ function normalizeId(klasse, vorname, initial) {
   return (String(klasse || '').trim() + '|' + String(vorname || '').trim() + '|' + String(initial || '').trim()).toLowerCase();
 }
 
-function ensureSheet(ss) {
+function compareStationId(a, b) {
+  var pa = String(a || '').split('.');
+  var pb = String(b || '').split('.');
+  var majA = parseInt(pa[0], 10);
+  var majB = parseInt(pb[0], 10);
+  var minA = parseInt(pa[1], 10);
+  var minB = parseInt(pb[1], 10);
+  if (!isNaN(majA) && !isNaN(majB) && majA !== majB) return majA - majB;
+  if (!isNaN(minA) && !isNaN(minB) && minA !== minB) return minA - minB;
+  return String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0;
+}
+
+function extractStationIdFromHeader(headerText) {
+  var m = String(headerText || '').trim().match(/^(\d+\.\d+)(?:\s|$)/);
+  return m ? m[1] : null;
+}
+
+function collectStationCatalog(existingSnap, incomingData, existingHeaders) {
+  var seen = {};
+  var labels = {};
+  var id;
+
+  var defKeys = Object.keys(DEFAULT_STATION_LABELS);
+  for (var i = 0; i < defKeys.length; i++) {
+    id = defKeys[i];
+    seen[id] = true;
+    labels[id] = DEFAULT_STATION_LABELS[id];
+  }
+
+  if (Array.isArray(existingHeaders)) {
+    for (var h = 0; h < existingHeaders.length; h++) {
+      var hText = String(existingHeaders[h] || '').trim();
+      var hid = extractStationIdFromHeader(hText);
+      if (hid) {
+        seen[hid] = true;
+        if (!labels[hid]) labels[hid] = hText;
+      }
+    }
+  }
+
+  if (existingSnap && existingSnap.stations) {
+    var exKeys = Object.keys(existingSnap.stations);
+    for (var j = 0; j < exKeys.length; j++) {
+      id = String(exKeys[j]);
+      seen[id] = true;
+      if (!labels[id]) labels[id] = id;
+    }
+  }
+
+  if (existingSnap && existingSnap.summaries) {
+    var sumKeys = Object.keys(existingSnap.summaries);
+    for (var k = 0; k < sumKeys.length; k++) {
+      id = String(sumKeys[k]);
+      seen[id] = true;
+      if (!labels[id]) labels[id] = id;
+    }
+  }
+
+  var einheiten = (incomingData && Array.isArray(incomingData.einheiten)) ? incomingData.einheiten : [];
+  for (var m = 0; m < einheiten.length; m++) {
+    var u = einheiten[m];
+    if (u && u.id) {
+      id = String(u.id).trim();
+      seen[id] = true;
+      if (!labels[id]) {
+        var namePart = String(u.ort || u.titel || '').trim();
+        labels[id] = namePart ? (id + ' ' + namePart).slice(0, 36) : id;
+      }
+    }
+  }
+
+  var ids = Object.keys(seen).sort(compareStationId);
+  return { ids: ids, labels: labels };
+}
+
+function styleHeaderRange(range) {
+  range
+    .setFontWeight('bold')
+    .setFontColor('#ffffff')
+    .setBackground('#15303f')
+    .setVerticalAlignment('middle');
+}
+
+function ensureOverviewSchema(ss, stationIds, labelMap) {
   var sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
   }
+
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADERS);
-    var headerRange = sheet.getRange(1, 1, 1, HEADERS.length);
-    headerRange
-      .setFontWeight('bold')
-      .setFontColor('#ffffff')
-      .setBackground('#15303f')
-      .setVerticalAlignment('middle');
+    var initialHeaders = ['Schüler-ID', 'Klasse', 'Vorname', 'Initial', 'Stempel', 'Sterne'];
+    for (var i = 0; i < stationIds.length; i++) {
+      initialHeaders.push(labelMap[stationIds[i]] || stationIds[i]);
+    }
+    initialHeaders.push('Abzeichen', 'Letzte Abgabe', 'Rohdaten (JSON)');
+
+    sheet.appendRow(initialHeaders);
+    var headerRange = sheet.getRange(1, 1, 1, initialHeaders.length);
+    styleHeaderRange(headerRange);
     sheet.setFrozenRows(1);
     headerRange.createFilter();
     sheet.setColumnWidth(1, 160);
@@ -58,12 +142,63 @@ function ensureSheet(ss) {
     sheet.setColumnWidth(4, 70);
     sheet.setColumnWidth(5, 85);
     sheet.setColumnWidth(6, 85);
-    for (var c = 7; c <= 12; c++) sheet.setColumnWidth(c, 165);
-    sheet.setColumnWidth(13, 180);
-    sheet.setColumnWidth(14, 165);
-    sheet.setColumnWidth(15, 220);
+    for (var c = 7; c <= 6 + stationIds.length; c++) sheet.setColumnWidth(c, 165);
+    sheet.setColumnWidth(7 + stationIds.length, 190);
+    sheet.setColumnWidth(8 + stationIds.length, 165);
+    sheet.setColumnWidth(9 + stationIds.length, 220);
+  } else {
+    var lastCol = Math.max(1, sheet.getLastColumn());
+    var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+    var presentStations = {};
+    var abzeichenPos1Based = -1;
+
+    for (var hi = 0; hi < headers.length; hi++) {
+      var ht = String(headers[hi] || '').trim();
+      var sid = extractStationIdFromHeader(ht);
+      if (sid) presentStations[sid] = true;
+      if (ht === 'Abzeichen') abzeichenPos1Based = hi + 1;
+    }
+
+    var missingLabels = [];
+    for (var si = 0; si < stationIds.length; si++) {
+      var stId = stationIds[si];
+      if (!presentStations[stId]) {
+        missingLabels.push(labelMap[stId] || stId);
+      }
+    }
+
+    if (missingLabels.length > 0) {
+      var insertAt = abzeichenPos1Based > 0 ? abzeichenPos1Based : (lastCol + 1);
+      if (insertAt <= lastCol) {
+        sheet.insertColumnsBefore(insertAt, missingLabels.length);
+      }
+      var newRange = sheet.getRange(1, insertAt, 1, missingLabels.length);
+      newRange.setValues([missingLabels]);
+      styleHeaderRange(newRange);
+      for (var mc = 0; mc < missingLabels.length; mc++) {
+        sheet.setColumnWidth(insertAt + mc, 165);
+      }
+    }
   }
-  return sheet;
+
+  // Aktuelle Spaltenindizes (0-basiert) für sicheres Mapping auslesen
+  var finalLastCol = Math.max(1, sheet.getLastColumn());
+  var finalHeaders = sheet.getRange(1, 1, 1, finalLastCol).getValues()[0];
+  var colMap = {};
+  var stationColMap = {};
+  for (var fc = 0; fc < finalHeaders.length; fc++) {
+    var colTitle = String(finalHeaders[fc] || '').trim();
+    if (colTitle) colMap[colTitle] = fc;
+    var colSid = extractStationIdFromHeader(colTitle);
+    if (colSid) stationColMap[colSid] = fc;
+  }
+
+  return {
+    sheet: sheet,
+    totalCols: finalLastCol,
+    colMap: colMap,
+    stationColMap: stationColMap
+  };
 }
 
 function ensureStateSheet(ss) {
@@ -74,11 +209,7 @@ function ensureStateSheet(ss) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(STATE_HEADERS);
     var headerRange = sheet.getRange(1, 1, 1, STATE_HEADERS.length);
-    headerRange
-      .setFontWeight('bold')
-      .setFontColor('#ffffff')
-      .setBackground('#15303f')
-      .setVerticalAlignment('middle');
+    styleHeaderRange(headerRange);
     sheet.setFrozenRows(1);
     sheet.setColumnWidth(1, 180);
     sheet.setColumnWidth(2, 165);
@@ -108,10 +239,17 @@ function loadSnapshotById(ss, id) {
   if (rowIdx < 0) {
     return { ok: true, found: false, schuelerId: id };
   }
-  var row = stateSheet.getRange(rowIdx, 1, 1, 3).getValues()[0];
+  var width = Math.max(3, stateSheet.getLastColumn());
+  var row = stateSheet.getRange(rowIdx, 1, 1, width).getValues()[0];
+  var joined = '';
+  for (var c = 2; c < row.length; c++) {
+    if (row[c] !== null && row[c] !== undefined && String(row[c]) !== '') {
+      joined += String(row[c]);
+    }
+  }
   var snapshot = null;
   try {
-    snapshot = JSON.parse(String(row[2] || ''));
+    snapshot = JSON.parse(joined);
   } catch (err) {
     return { ok: true, found: false, schuelerId: id };
   }
@@ -134,9 +272,11 @@ function doGet(e) {
     }
     return jsonResponse({
       ok: true,
-      service: 'Lernreise Kapitel 0',
+      service: 'Lernreise Archipel (Kapitel 0+)',
+      schemaVersion: 3,
       status: 'aktiv',
-      supportsLoad: true
+      supportsLoad: true,
+      dynamicChapters: true
     });
   } catch (err) {
     return jsonResponse({ ok: false, error: String(err) });
@@ -158,8 +298,9 @@ function countSnapshotProgress(snap) {
   if (!snap) return 0;
   var total = 0;
   if (snap.stations) {
-    for (var i = 0; i < STATION_IDS.length; i++) {
-      total += countStationTasks(snap.stations[STATION_IDS[i]]);
+    var stKeys = Object.keys(snap.stations);
+    for (var i = 0; i < stKeys.length; i++) {
+      total += countStationTasks(snap.stations[stKeys[i]]);
     }
   } else if (Array.isArray(snap.einheiten)) {
     for (var j = 0; j < snap.einheiten.length; j++) {
@@ -192,7 +333,7 @@ function formatStation(u) {
   return '○ 0/' + total;
 }
 
-function mergeSnapshots(existingSnap, incomingData) {
+function mergeSnapshots(existingSnap, incomingData, stationIds) {
   var unitMap = {};
   var einheiten = Array.isArray(incomingData.einheiten) ? incomingData.einheiten : [];
   for (var i = 0; i < einheiten.length; i++) {
@@ -207,8 +348,8 @@ function mergeSnapshots(existingSnap, incomingData) {
   var mergedStations = {};
   var mergedSummaries = {};
 
-  for (var sIdx = 0; sIdx < STATION_IDS.length; sIdx++) {
-    var stId = STATION_IDS[sIdx];
+  for (var sIdx = 0; sIdx < stationIds.length; sIdx++) {
+    var stId = stationIds[sIdx];
     var incU = unitMap[stId] || null;
     var incRaw = incU && incU.roh_stand ? incU.roh_stand : null;
     var incSum = incU ? {
@@ -243,6 +384,7 @@ function mergeSnapshots(existingSnap, incomingData) {
     if (useIncoming) {
       if (incRaw) mergedStations[stId] = incRaw;
       if (incSum) mergedSummaries[stId] = incSum;
+      else if (exSum) mergedSummaries[stId] = exSum;
     } else {
       if (exRaw) mergedStations[stId] = exRaw;
       if (exSum) mergedSummaries[stId] = exSum;
@@ -253,43 +395,84 @@ function mergeSnapshots(existingSnap, incomingData) {
   var stempel = 0;
   var sterne = 0;
   var anyStarted = false;
+  var anyLaterChapterStarted = false;
+  var chapterTotals = {};
+  var chapterDone = {};
   var badges = [];
+  var badgeSeen = {};
 
-  for (var bIdx = 0; bIdx < STATION_IDS.length; bIdx++) {
-    var id = STATION_IDS[bIdx];
+  function addBadge(b) {
+    if (b && !badgeSeen[b]) {
+      badgeSeen[b] = true;
+      badges.push(b);
+    }
+  }
+
+  for (var bIdx = 0; bIdx < stationIds.length; bIdx++) {
+    var id = stationIds[bIdx];
+    var chap = String(id).split('.')[0];
+    chapterTotals[chap] = (chapterTotals[chap] || 0) + 1;
     var sm = mergedSummaries[id];
     if (!sm) continue;
-    if (sm.status !== 'open' || sm.pflicht_erledigt > 0) anyStarted = true;
+    if (sm.status !== 'open' || sm.pflicht_erledigt > 0) {
+      anyStarted = true;
+      if (chap !== '0') anyLaterChapterStarted = true;
+    }
     sterne += Number(sm.sterne || 0);
     if (sm.status === 'done' || (sm.pflicht_gesamt > 0 && sm.pflicht_erledigt >= sm.pflicht_gesamt)) {
       stempel++;
-      if (STATION_ACH[id]) badges.push(STATION_ACH[id]);
+      chapterDone[chap] = (chapterDone[chap] || 0) + 1;
+      addBadge('s' + id.replace('.', ''));
     }
   }
-  if (anyStarted) badges.unshift('start');
-  if (stempel === STATION_IDS.length) badges.push('master');
+
+  if (anyStarted) {
+    badgeSeen.start = true;
+    badges.unshift('start');
+  }
+  var chapters = Object.keys(chapterTotals).sort();
+  for (var cIdx = 0; cIdx < chapters.length; cIdx++) {
+    var ch = chapters[cIdx];
+    if (chapterTotals[ch] > 0 && chapterDone[ch] === chapterTotals[ch]) {
+      addBadge(ch === '0' ? 'master' : ('master' + ch));
+    }
+    if (ch === '1' && (anyLaterChapterStarted || (chapterDone['1'] || 0) > 0)) {
+      addBadge('sail');
+    }
+  }
+  if (stationIds.length > 0 && stempel === stationIds.length) addBadge('grandmaster');
+
+  var incBadges = (incomingData.zusammenfassung && Array.isArray(incomingData.zusammenfassung.abzeichen))
+    ? incomingData.zusammenfassung.abzeichen : [];
+  for (var ib = 0; ib < incBadges.length; ib++) addBadge(String(incBadges[ib]));
+
+  var mergedMeta = (incomingData.meta && typeof incomingData.meta === 'object')
+    ? incomingData.meta
+    : ((existingSnap && existingSnap.meta) ? existingSnap.meta : null);
 
   return {
     snapshot: {
       schueler: incomingData.schueler,
       begleiter: incomingData.begleiter || (existingSnap && existingSnap.begleiter) || 'fuchs',
+      meta: mergedMeta,
       gespeichert: incomingData.gespeichert || new Date().toISOString(),
       stations: mergedStations,
       summaries: mergedSummaries,
       abzeichen: badges
     },
     stempel: stempel,
-    stempelMax: STATION_IDS.length,
+    stempelMax: stationIds.length,
     sterne: sterne,
-    sterneMax: STATION_IDS.length * 3,
+    sterneMax: stationIds.length * 3,
     abzeichen: badges
   };
 }
 
-function serializeSnapshotSafe(snap) {
+function serializeSnapshotForStorage(snap) {
   var str = JSON.stringify(snap);
-  if (str.length <= 45000) return str;
+  if (str.length <= STATE_CHUNK_SIZE) return str;
 
+  // Bei großen Spielständen zuerst Telemetrie kürzen – niemals JSON mitten drin abschneiden
   var copy = JSON.parse(str);
   var keys = Object.keys(copy.stations || {});
   for (var i = 0; i < keys.length; i++) {
@@ -297,13 +480,46 @@ function serializeSnapshotSafe(snap) {
     if (st) {
       delete st.idle;
       delete st.stationSec;
+      delete st.exports;
+      delete st.infoSeen;
     }
   }
-  str = JSON.stringify(copy);
-  if (str.length <= 49000) return str;
+  return JSON.stringify(copy);
+}
 
-  delete copy.summaries;
-  return JSON.stringify(copy).slice(0, 49000);
+function writeSnapshotChunks(stateSheet, stateRowIdx, schuelerId, nowStr, jsonStr) {
+  var chunks = [];
+  for (var pos = 0; pos < jsonStr.length; pos += STATE_CHUNK_SIZE) {
+    chunks.push(jsonStr.slice(pos, pos + STATE_CHUNK_SIZE));
+  }
+  if (chunks.length === 0) chunks.push('{}');
+
+  var neededCols = 2 + chunks.length;
+  var curCols = Math.max(stateSheet.getLastColumn(), 3);
+  if (neededCols > curCols) {
+    var newHeaders = [];
+    for (var hc = curCols + 1; hc <= neededCols; hc++) {
+      newHeaders.push('Spielstand Teil ' + (hc - 2));
+    }
+    var hRange = stateSheet.getRange(1, curCols + 1, 1, newHeaders.length);
+    hRange.setValues([newHeaders]);
+    styleHeaderRange(hRange);
+    for (var w = curCols + 1; w <= neededCols; w++) stateSheet.setColumnWidth(w, 360);
+    curCols = neededCols;
+  }
+
+  var rowBuf = new Array(curCols);
+  rowBuf[0] = schuelerId;
+  rowBuf[1] = nowStr;
+  for (var ci = 2; ci < curCols; ci++) {
+    rowBuf[ci] = (ci - 2 < chunks.length) ? chunks[ci - 2] : '';
+  }
+
+  if (stateRowIdx > 0) {
+    stateSheet.getRange(stateRowIdx, 1, 1, rowBuf.length).setValues([rowBuf]);
+  } else {
+    stateSheet.appendRow(rowBuf);
+  }
 }
 
 function buildCompactRawJson(merged) {
@@ -356,52 +572,68 @@ function doPost(e) {
       });
     }
 
-    var merged = mergeSnapshots(existingSnap, data);
+    var existingOverview = ss.getSheetByName(SHEET_NAME);
+    var existingHeaders = (existingOverview && existingOverview.getLastRow() >= 1)
+      ? existingOverview.getRange(1, 1, 1, Math.max(1, existingOverview.getLastColumn())).getValues()[0]
+      : [];
+    var catalog = collectStationCatalog(existingSnap, data, existingHeaders);
+    var merged = mergeSnapshots(existingSnap, data, catalog.ids);
     var nowStr = Utilities.formatDate(new Date(), 'Europe/Berlin', 'dd.MM.yyyy HH:mm:ss');
 
-    var snapJson = serializeSnapshotSafe(merged.snapshot);
-    var stateRowValues = [schuelerId, nowStr, snapJson];
+    var snapJson = serializeSnapshotForStorage(merged.snapshot);
     var stateRowIdx = findRowById(stateSheet, schuelerId);
-    if (stateRowIdx > 0) {
-      stateSheet.getRange(stateRowIdx, 1, 1, stateRowValues.length).setValues([stateRowValues]);
+    writeSnapshotChunks(stateSheet, stateRowIdx, schuelerId, nowStr, snapJson);
+
+    var schema = ensureOverviewSchema(ss, catalog.ids, catalog.labels);
+    var overviewSheet = schema.sheet;
+    var targetRow = findRowById(overviewSheet, schuelerId);
+    var rowBuf;
+    if (targetRow > 0) {
+      rowBuf = overviewSheet.getRange(targetRow, 1, 1, schema.totalCols).getValues()[0];
     } else {
-      stateSheet.appendRow(stateRowValues);
+      rowBuf = new Array(schema.totalCols);
+      for (var zi = 0; zi < schema.totalCols; zi++) rowBuf[zi] = '';
     }
 
-    var overviewSheet = ensureSheet(ss);
-    var sumMap = merged.snapshot.summaries || {};
-    var rowValues = [
-      schuelerId,
-      klasse,
-      vorname,
-      initial,
-      merged.stempel + ' / ' + merged.stempelMax,
-      merged.sterne + ' / ' + merged.sterneMax,
-      formatStation(sumMap['0.1']),
-      formatStation(sumMap['0.2']),
-      formatStation(sumMap['0.3']),
-      formatStation(sumMap['0.4']),
-      formatStation(sumMap['0.5']),
-      formatStation(sumMap['0.6']),
-      merged.abzeichen.join(', '),
-      nowStr,
-      buildCompactRawJson(merged)
-    ];
+    function putCol(name, val) {
+      if (Object.prototype.hasOwnProperty.call(schema.colMap, name)) {
+        rowBuf[schema.colMap[name]] = val;
+      }
+    }
 
-    var targetRow = findRowById(overviewSheet, schuelerId);
+    putCol('Schüler-ID', schuelerId);
+    putCol('Klasse', klasse);
+    putCol('Vorname', vorname);
+    putCol('Initial', initial);
+    putCol('Stempel', merged.stempel + ' / ' + merged.stempelMax);
+    putCol('Sterne', merged.sterne + ' / ' + merged.sterneMax);
+
+    var sumMap = merged.snapshot.summaries || {};
+    for (var si = 0; si < catalog.ids.length; si++) {
+      var stId = catalog.ids[si];
+      if (Object.prototype.hasOwnProperty.call(schema.stationColMap, stId)) {
+        rowBuf[schema.stationColMap[stId]] = formatStation(sumMap[stId]);
+      }
+    }
+
+    putCol('Abzeichen', merged.abzeichen.join(', '));
+    putCol('Letzte Abgabe', nowStr);
+    putCol('Rohdaten (JSON)', buildCompactRawJson(merged));
+
     var updated = false;
     if (targetRow > 0) {
-      overviewSheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);
+      overviewSheet.getRange(targetRow, 1, 1, rowBuf.length).setValues([rowBuf]);
       updated = true;
     } else {
-      overviewSheet.appendRow(rowValues);
+      overviewSheet.appendRow(rowBuf);
     }
 
     return jsonResponse({
       ok: true,
       updated: updated,
       schuelerId: schuelerId,
-      timestamp: nowStr
+      timestamp: nowStr,
+      stationsCount: catalog.ids.length
     });
   } catch (err) {
     return jsonResponse({ ok: false, error: String(err) });

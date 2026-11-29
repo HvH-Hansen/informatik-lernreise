@@ -69,6 +69,7 @@ def bind_local_server(preferred_port: int) -> ReusableThreadingHTTPServer:
 def run_selftest() -> int:
     required = [
         PROJECT_ROOT / "index.html",
+        PROJECT_ROOT / "kap1_lessons.js",
         PROJECT_ROOT / "config.js",
         PROJECT_ROOT / "google_apps_script" / "Code.gs",
         PROJECT_ROOT / "VERSION",
@@ -83,7 +84,7 @@ def run_selftest() -> int:
     thread = threading.Thread(target=srv.serve_forever, daemon=True)
     thread.start()
     try:
-        for route in ("/index.html", "/config.js"):
+        for route in ("/index.html", "/kap1_lessons.js", "/config.js"):
             url = f"http://127.0.0.1:{port}{route}"
             with urllib.request.urlopen(url, timeout=5) as resp:
                 if resp.status != 200:

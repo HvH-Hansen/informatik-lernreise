@@ -38,7 +38,7 @@ $NormSrc = [System.IO.Path]::GetFullPath($SourceDir).TrimEnd('\')
 $NormDst = [System.IO.Path]::GetFullPath($InstallDir).TrimEnd('\')
 
 if ($NormSrc -ne $NormDst) {
-    foreach ($file in @("index.html", "config.example.js", "Start_Lernreise.bat", "README.md", "CHANGELOG.md", "ANLEITUNG_Kollegium_Einrichtung.md", "ANLEITUNG_Google_Sheets_Anbindung.md", "LICENSE", "NOTICE", "VERSION")) {
+    foreach ($file in @("index.html", "kap1_lessons.js", "config.example.js", "Start_Lernreise.bat", "README.md", "CHANGELOG.md", "ANLEITUNG_Kollegium_Einrichtung.md", "ANLEITUNG_Google_Sheets_Anbindung.md", "LICENSE", "NOTICE", "VERSION")) {
         $srcFile = Join-Path $SourceDir $file
         if (Test-Path $srcFile) {
             Copy-Item -Path $srcFile -Destination (Join-Path $InstallDir $file) -Force

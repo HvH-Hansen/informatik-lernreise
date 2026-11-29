@@ -27,7 +27,7 @@ mkdir -p %{buildroot}%{_datadir}/icons/hicolor/scalable/apps
 
 cp -a VERSION LICENSE NOTICE README.md CHANGELOG.md \
       ANLEITUNG_Kollegium_Einrichtung.md ANLEITUNG_Google_Sheets_Anbindung.md \
-      index.html config.example.js Start_Lernreise.command \
+      index.html kap1_lessons.js config.example.js Start_Lernreise.command \
       google_apps_script assets %{buildroot}/opt/informatik-lernreise-kap0/
 mkdir -p %{buildroot}/opt/informatik-lernreise-kap0/scripts
 cp -a scripts/serve_local.py %{buildroot}/opt/informatik-lernreise-kap0/scripts/

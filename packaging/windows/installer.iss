@@ -39,6 +39,7 @@ Source: "..\..\CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\ANLEITUNG_Kollegium_Einrichtung.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\ANLEITUNG_Google_Sheets_Anbindung.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\index.html"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\kap1_lessons.js"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\config.example.js"; DestDir: "{app}"; Flags: ignoreversion
 ; Neutrale config.js aus config.example.js bereitstellen (bestehende Benutzer-config.js beim Update erhalten)
 Source: "..\..\config.example.js"; DestDir: "{app}"; DestName: "config.js"; Flags: ignoreversion onlyifdoesntexist

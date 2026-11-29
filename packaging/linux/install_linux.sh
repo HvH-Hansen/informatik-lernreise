@@ -32,7 +32,7 @@ echo "Zielverzeichnis: $INSTALL_DIR"
 mkdir -p "$INSTALL_DIR" "$BIN_DIR" "$APP_DIR" "$ICON_DIR"
 
 if [ "$SRC_DIR" != "$INSTALL_DIR" ]; then
-  for item in VERSION LICENSE NOTICE README.md CHANGELOG.md ANLEITUNG_Kollegium_Einrichtung.md ANLEITUNG_Google_Sheets_Anbindung.md index.html config.example.js Start_Lernreise.command google_apps_script scripts assets; do
+  for item in VERSION LICENSE NOTICE README.md CHANGELOG.md ANLEITUNG_Kollegium_Einrichtung.md ANLEITUNG_Google_Sheets_Anbindung.md index.html kap1_lessons.js config.example.js Start_Lernreise.command google_apps_script scripts assets; do
     if [ -e "$SRC_DIR/$item" ]; then
       rm -rf "$INSTALL_DIR/$item"
       cp -a "$SRC_DIR/$item" "$INSTALL_DIR/$item"

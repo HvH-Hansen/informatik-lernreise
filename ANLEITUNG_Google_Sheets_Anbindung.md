@@ -52,3 +52,6 @@ Falls du `Code.gs` schon früher bereitgestellt hast, musst du die URL in `confi
 1. In deiner Google-Tabelle auf **Erweiterungen → Apps Script** gehen, den Code durch das neue `google_apps_script/Code.gs` ersetzen und speichern (`Strg + S`).
 2. Rechts oben auf **Bereitstellen → Bereitstellungen verwalten** klicken.
 3. Bei deiner aktiven Bereitstellung auf das **Stift-Symbol (Bearbeiten)** klicken, unter **Version** auf **Neue Version** stellen und auf **Bereitstellen** klicken. Fertig!
+
+> [!NOTE]
+> **Bestandsdaten & zukünftige Kapitel:** Beim Update bleiben alle bisherigen Schülerzeilen, Grunddaten, Spielstände in `Spielstaende` und eventuelle eigene Zusatzspalten (z. B. Notizen) vollständig erhalten. Neue Kapitel-Spalten (`1.1–1.7` sowie später `2.x+`) werden automatisch vor `Abzeichen` ergänzt, ohne dass sich deine Web-App-URL in `config.js` ändert.
