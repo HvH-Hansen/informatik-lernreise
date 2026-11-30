@@ -3,7 +3,7 @@
 """
 scripts/build_packages.py
 =========================
-Deterministischer Cross-OS Paket- & Archiv-Builder für die Informatik Lernreise Kapitel 0.
+Deterministischer Cross-OS Paket- & Archiv-Builder für die Informatik Lernreise.
 Nutzt ausschließlich die Python-Standardbibliothek (0 externe Build-Abhängigkeiten).
 
 Wichtige DSGVO-Regel:
@@ -210,7 +210,7 @@ def add_zip_bytes(zf: zipfile.ZipFile, arcname: str, data: bytes, mode: int = 0o
 
 
 def build_source_archives(out_dir: Path, version: str, files: list[tuple[Path, Path]]) -> list[Path]:
-    prefix = f"informatik-lernreise-kap0-v{version}"
+    prefix = f"informatik-lernreise-v{version}"
     tgz_path = out_dir / f"{prefix}-source.tar.gz"
     zip_path = out_dir / f"{prefix}-source.zip"
 
@@ -228,8 +228,8 @@ def build_source_archives(out_dir: Path, version: str, files: list[tuple[Path, P
 
 
 def build_windows_package(out_dir: Path, version: str, files: list[tuple[Path, Path]]) -> Path:
-    prefix = f"informatik-lernreise-kap0-v{version}-windows"
-    zip_path = out_dir / f"informatik-lernreise-kap0-v{version}-windows-x64.zip"
+    prefix = f"informatik-lernreise-v{version}-windows"
+    zip_path = out_dir / f"informatik-lernreise-v{version}-windows-x64.zip"
 
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for abs_p, rel_p in files:
@@ -246,9 +246,9 @@ def build_windows_package(out_dir: Path, version: str, files: list[tuple[Path, P
 
 
 def build_linux_archives(out_dir: Path, version: str, files: list[tuple[Path, Path]]) -> list[Path]:
-    prefix = f"informatik-lernreise-kap0-v{version}-linux"
-    tgz_path = out_dir / f"informatik-lernreise-kap0-v{version}-linux-x86_64.tar.gz"
-    txz_path = out_dir / f"informatik-lernreise-kap0-v{version}-linux-x86_64.tar.xz"
+    prefix = f"informatik-lernreise-v{version}-linux"
+    tgz_path = out_dir / f"informatik-lernreise-v{version}-linux-x86_64.tar.gz"
+    txz_path = out_dir / f"informatik-lernreise-v{version}-linux-x86_64.tar.xz"
 
     def write_tar(tf: tarfile.TarFile) -> None:
         for abs_p, rel_p in files:
@@ -257,7 +257,7 @@ def build_linux_archives(out_dir: Path, version: str, files: list[tuple[Path, Pa
         for fname, mode in (
             ("install_linux.sh", 0o755),
             ("uninstall_linux.sh", 0o755),
-            ("informatik-lernreise-kap0.desktop", 0o644),
+            ("informatik-lernreise.desktop", 0o644),
         ):
             src = PROJECT_ROOT / "packaging" / "linux" / fname
             if src.is_file():
@@ -291,7 +291,7 @@ def _ar_entry(name: str, data: bytes, mtime: int = 1764240000, mode: int = 0o100
 
 def build_deb_package(out_dir: Path, version: str, runtime_files: list[tuple[Path, Path]]) -> Path:
     """Erzeugt ein valides Debian/Ubuntu .deb-Paket (ar + control.tar.gz + data.tar.gz)."""
-    deb_path = out_dir / f"informatik-lernreise-kap0_{version}_all.deb"
+    deb_path = out_dir / f"informatik-lernreise_{version}_all.deb"
 
     data_buf = io.BytesIO()
     total_kb = 0
@@ -299,7 +299,7 @@ def build_deb_package(out_dir: Path, version: str, runtime_files: list[tuple[Pat
         with tarfile.open(fileobj=gz, mode="w", format=tarfile.USTAR_FORMAT) as tf:
             for d in (
                 "./opt",
-                "./opt/informatik-lernreise-kap0",
+                "./opt/informatik-lernreise",
                 "./usr",
                 "./usr/bin",
                 "./usr/share",
@@ -309,19 +309,19 @@ def build_deb_package(out_dir: Path, version: str, runtime_files: list[tuple[Pat
                 "./usr/share/icons/hicolor/scalable",
                 "./usr/share/icons/hicolor/scalable/apps",
                 "./usr/share/doc",
-                "./usr/share/doc/informatik-lernreise-kap0",
+                "./usr/share/doc/informatik-lernreise",
             ):
                 add_tar_dir(tf, d)
 
             for abs_p, rel_p in runtime_files:
                 payload = normalize_payload(abs_p, rel_p, "linux")
                 total_kb += max(1, (len(payload) + 1023) // 1024)
-                add_tar_bytes(tf, f"./opt/informatik-lernreise-kap0/{rel_p.as_posix()}", payload, mode=posix_mode(rel_p))
+                add_tar_bytes(tf, f"./opt/informatik-lernreise/{rel_p.as_posix()}", payload, mode=posix_mode(rel_p))
 
             cli_wrapper = (
                 "#!/usr/bin/env bash\n"
                 "set -euo pipefail\n"
-                'APP_DIR="/opt/informatik-lernreise-kap0"\n'
+                'APP_DIR="/opt/informatik-lernreise"\n'
                 'cd "$APP_DIR"\n'
                 "for cand in python3 python; do\n"
                 '  if command -v "$cand" >/dev/null 2>&1; then\n'
@@ -332,13 +332,13 @@ def build_deb_package(out_dir: Path, version: str, runtime_files: list[tuple[Pat
                 "done\n"
                 'exec xdg-open "$APP_DIR/index.html"\n'
             ).encode("utf-8")
-            add_tar_bytes(tf, "./usr/bin/informatik-lernreise-kap0", cli_wrapper, mode=0o755)
+            add_tar_bytes(tf, "./usr/bin/informatik-lernreise", cli_wrapper, mode=0o755)
 
-            desktop_p = PROJECT_ROOT / "packaging" / "linux" / "informatik-lernreise-kap0.desktop"
+            desktop_p = PROJECT_ROOT / "packaging" / "linux" / "informatik-lernreise.desktop"
             if desktop_p.is_file():
                 add_tar_bytes(
                     tf,
-                    "./usr/share/applications/informatik-lernreise-kap0.desktop",
+                    "./usr/share/applications/informatik-lernreise.desktop",
                     normalize_payload(desktop_p, desktop_p, "linux"),
                     mode=0o644,
                 )
@@ -347,7 +347,7 @@ def build_deb_package(out_dir: Path, version: str, runtime_files: list[tuple[Pat
             if icon_p.is_file():
                 add_tar_bytes(
                     tf,
-                    "./usr/share/icons/hicolor/scalable/apps/informatik-lernreise-kap0.svg",
+                    "./usr/share/icons/hicolor/scalable/apps/informatik-lernreise.svg",
                     icon_p.read_bytes(),
                     mode=0o644,
                 )
@@ -356,7 +356,7 @@ def build_deb_package(out_dir: Path, version: str, runtime_files: list[tuple[Pat
             if lic_p.is_file():
                 add_tar_bytes(
                     tf,
-                    "./usr/share/doc/informatik-lernreise-kap0/copyright",
+                    "./usr/share/doc/informatik-lernreise/copyright",
                     lic_p.read_bytes(),
                     mode=0o644,
                 )
@@ -364,21 +364,21 @@ def build_deb_package(out_dir: Path, version: str, runtime_files: list[tuple[Pat
     data_tar_gz = data_buf.getvalue()
 
     control_txt = (
-        f"Package: informatik-lernreise-kap0\n"
+        f"Package: informatik-lernreise\n"
         f"Version: {version}\n"
         f"Section: education\n"
         f"Priority: optional\n"
         f"Architecture: all\n"
         f"Installed-Size: {total_kb}\n"
         f"Recommends: python3 (>= 3.8)\n"
-        f"Maintainer: HvH-Hansen <https://github.com/HvH-Hansen/informatik-lernreise-kap0>\n"
-        f"Homepage: https://github.com/HvH-Hansen/informatik-lernreise-kap0\n"
-        f"Description: Informatik Lernreise Kapitel 0 (Klasse 5/6)\n"
-        f" Interaktive Lernreise mit 6 Stationen, A2/B1-Scaffolding,\n"
+        f"Maintainer: HvH-Hansen <https://github.com/HvH-Hansen/informatik-lernreise>\n"
+        f"Homepage: https://github.com/HvH-Hansen/informatik-lernreise\n"
+        f"Description: Informatik Lernreise (Klasse 5/6)\n"
+        f" Interaktive Informatik-Lernwelt (8-Insel-Archipel), A2/B1-Scaffolding,\n"
         f" Offline-Modus und optionaler Google-Sheets-Auswertung.\n"
     ).encode("utf-8")
 
-    conffiles_txt = b"/opt/informatik-lernreise-kap0/config.js\n"
+    conffiles_txt = b"/opt/informatik-lernreise/config.js\n"
 
     postinst_sh = (
         "#!/bin/sh\n"
@@ -386,7 +386,7 @@ def build_deb_package(out_dir: Path, version: str, runtime_files: list[tuple[Pat
         "if command -v update-desktop-database >/dev/null 2>&1; then\n"
         "  update-desktop-database /usr/share/applications >/dev/null 2>&1 || true\n"
         "fi\n"
-        "echo 'Informatik Lernreise Kapitel 0 installiert. Starten mit: informatik-lernreise-kap0'\n"
+        "echo 'Informatik Lernreise installiert. Starten mit: informatik-lernreise'\n"
     ).encode("utf-8")
 
     prerm_sh = (
@@ -422,15 +422,15 @@ def _macos_info_plist(version: str) -> bytes:
   <key>CFBundleDevelopmentRegion</key>
   <string>de</string>
   <key>CFBundleDisplayName</key>
-  <string>Informatik Lernreise Kap0</string>
+  <string>Informatik Lernreise</string>
   <key>CFBundleExecutable</key>
-  <string>Informatik-Lernreise-Kap0</string>
+  <string>Informatik-Lernreise</string>
   <key>CFBundleIdentifier</key>
-  <string>de.hvh-wuppertal.informatik-lernreise-kap0</string>
+  <string>de.hvh-wuppertal.informatik-lernreise</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>Informatik Lernreise Kap0</string>
+  <string>Informatik Lernreise</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -477,14 +477,14 @@ def build_macos_packages(
     stage_app_dir: Path | None = None,
 ) -> list[Path]:
     """Erstellt macOS .app-Bundle Archive (.tar.gz & .zip) und optional einen entpackten Stage-Ordner."""
-    prefix = f"informatik-lernreise-kap0-v{version}-macos"
-    app_name = "Informatik Lernreise Kap0.app"
-    tgz_path = out_dir / f"informatik-lernreise-kap0-v{version}-macos-universal.tar.gz"
-    zip_path = out_dir / f"informatik-lernreise-kap0-v{version}-macos-universal.zip"
+    prefix = f"informatik-lernreise-v{version}-macos"
+    app_name = "Informatik Lernreise.app"
+    tgz_path = out_dir / f"informatik-lernreise-v{version}-macos-universal.tar.gz"
+    zip_path = out_dir / f"informatik-lernreise-v{version}-macos-universal.zip"
 
     bundle_entries: list[tuple[str, bytes, int]] = [
         (f"{app_name}/Contents/Info.plist", _macos_info_plist(version), 0o644),
-        (f"{app_name}/Contents/MacOS/Informatik-Lernreise-Kap0", _macos_launcher_script(), 0o755),
+        (f"{app_name}/Contents/MacOS/Informatik-Lernreise", _macos_launcher_script(), 0o755),
     ]
     icon_p = PROJECT_ROOT / "assets" / "icon.svg"
     if icon_p.is_file():

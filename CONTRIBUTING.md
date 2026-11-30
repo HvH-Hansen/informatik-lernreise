@@ -1,4 +1,4 @@
-# Mitwirken an der Informatik Lernreise Kapitel 0
+# Mitwirken an der Informatik Lernreise
 
 Vielen Dank für dein Interesse, die Lernreise weiterzuentwickeln, Stationen zu verbessern oder für eigene Lerngruppen anzupassen!  
 Eine vollständige Schritt-für-Schritt-Einrichtung (inkl. GitHub Pages & Google Sheets ohne JSON) findest du in [`ANLEITUNG_Kollegium_Einrichtung.md`](ANLEITUNG_Kollegium_Einrichtung.md).

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Informatik Lernreise
+GenericName=Interaktive Informatik-Lernreise (Klasse 5/6)
+Comment=Interaktive Informatik-Lernwelt (Klasse 5/6) mit Google-Sheets-Auswertung & Offline-Modus
+Exec=/usr/bin/informatik-lernreise
+Icon=informatik-lernreise
+Terminal=false
+Categories=Education;
+Keywords=Schule;Informatik;Lernreise;Lernwelt;Mediatown;Systemia;
+StartupNotify=true

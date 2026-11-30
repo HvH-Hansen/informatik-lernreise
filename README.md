@@ -1,12 +1,12 @@
-# Mediatown – Informatik Lernreise Kapitel 0 (Klasse 5/6)
+# Informatik-Lernreise (Klasse 5/6 · Lernwelt-Archipel)
 
 [![Version](https://img.shields.io/badge/Version-v0.6.1-3730a3)](CHANGELOG.md)
 [![Lizenz](https://img.shields.io/badge/Lizenz-MIT-16a34a)](LICENSE)
-[![Plattformen](https://img.shields.io/badge/Plattformen-Web%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-0284c7)](https://github.com/HvH-Hansen/informatik-lernreise-kap0/releases)
-[![GitHub Pages](https://img.shields.io/badge/Live-GitHub%20Pages-0284c7)](https://hvh-hansen.github.io/informatik-lernreise-kap0/)
+[![Plattformen](https://img.shields.io/badge/Plattformen-Web%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-0284c7)](https://github.com/HvH-Hansen/informatik-lernreise/releases)
+[![GitHub Pages](https://img.shields.io/badge/Live-GitHub%20Pages-0284c7)](https://hvh-hansen.github.io/informatik-lernreise/)
 [![Google Sheets](https://img.shields.io/badge/Auswertung-Google%20Sheets-0f9d58)](ANLEITUNG_Kollegium_Einrichtung.md)
 
-Interaktive, browserbasierte Lernreise für den Informatik-Unterricht in **Klasse 5/6** an der Hermann-von-Helmholtz-Realschule Wuppertal (HvH). Sie kombiniert **6 eigenständige Lernstationen** mit sprachsensiblem **A2/B1-Scaffolding**, wertschätzendem **3-Teile-Feedback**, Stempel- und Sternesystem sowie **Cloud-Spielstand & zentraler Auswertung** über Google Sheets (optional auch offline/lokal per Installationspaket).
+Interaktive, browserbasierte Informatik-Lernreise & **8-Insel-Lernwelt** (Kapitel 0–7) für den Informatik-Unterricht in **Klasse 5/6** an der Hermann-von-Helmholtz-Realschule Wuppertal (HvH). Aktuell sind **Insel 0 (Mediatown, 6 Stationen)** und **Insel 1 (Systemia, 7 Stationen)** live; die weiteren Inseln folgen entlang der [`ROADMAP_LERNWELT.md`](ROADMAP_LERNWELT.md). Sie kombiniert einseitige Lernpfade mit sprachsensiblem **A2/B1-Scaffolding**, wertschätzendem **3-Teile-Feedback**, Wissens-Boot- & Begleiter-Evolution, Stempel- und Sternesystem sowie **Cloud-Spielstand & zentraler Auswertung** über Google Sheets (optional auch offline/lokal per Installationspaket).
 
 ---
 
@@ -14,10 +14,11 @@ Interaktive, browserbasierte Lernreise für den Informatik-Unterricht in **Klass
 
 | Ressource | Zweck | Link |
 |---|---|---|
-| **Live-Lernreise (SuS)** | Direkter Start der HvH-Instanz auf GitHub Pages | [hvh-hansen.github.io/informatik-lernreise-kap0](https://hvh-hansen.github.io/informatik-lernreise-kap0/) |
+| **Live-Lernreise (SuS)** | Direkter Start der HvH-Instanz auf GitHub Pages | [hvh-hansen.github.io/informatik-lernreise](https://hvh-hansen.github.io/informatik-lernreise/) |
+| **Lernwelt-Roadmap** | Überblick über alle 8 Inseln (Kapitel 0–7) & Ausbauplan | [ROADMAP_LERNWELT.md](ROADMAP_LERNWELT.md) |
 | **Kollegiums-Anleitung** | Eigene GitHub Pages + Google Sheets (ohne JSON) + lokale Installation | [ANLEITUNG_Kollegium_Einrichtung.md](ANLEITUNG_Kollegium_Einrichtung.md) |
 | **Apps-Script-Kurzreferenz** | Technische Einrichtung & Update von `Code.gs` | [ANLEITUNG_Google_Sheets_Anbindung.md](ANLEITUNG_Google_Sheets_Anbindung.md) |
-| **Installationspakete** | Fertige Pakete für Windows, macOS, Linux & Quellarchive | [GitHub Releases](https://github.com/HvH-Hansen/informatik-lernreise-kap0/releases) |
+| **Installationspakete** | Fertige Pakete für Windows, macOS, Linux & Quellarchive | [GitHub Releases](https://github.com/HvH-Hansen/informatik-lernreise/releases) |
 
 > [!IMPORTANT]
 > **Datenschutz (DSGVO / § 48 SchulG NRW):** Dieses Repository enthält ausschließlich den Quellcode und die statischen Lerninhalte. Die Anmeldung in der Lernreise erfolgt datensparsam über `Klasse | Vorname | Initial` (1. Buchstabe des Nachnamens). Es dürfen **keine** Klassenlisten, CSV-/Excel-Exporte oder `.env`-Dateien in das Repository eingecheckt werden. Alle Installationspakete werden mit einer **neutralen `config.js`** (aus [`config.example.js`](config.example.js), `endpointUrl: ''`) ausgeliefert. Bitte achte als Lehrkraft darauf, dass deine verknüpfte Google-Sheets-Tabelle ausschließlich für berechtigte Lehrkräfte freigegeben ist (kein öffentlicher Lesezugriff).
@@ -31,21 +32,21 @@ Jede Lehrkraft kann das Repository kostenlos forken, über **GitHub Pages** unte
 👉 Vollständige Schritt-für-Schritt-Anleitung: [**ANLEITUNG_Kollegium_Einrichtung.md**](ANLEITUNG_Kollegium_Einrichtung.md)
 
 ### Option B: Fertige Release-Pakete für den eigenen Rechner (Windows, Linux, macOS)
-Unter [**GitHub Releases**](https://github.com/HvH-Hansen/informatik-lernreise-kap0/releases) stehen für jeden Release fertige Installationspakete inkl. `SHA256SUMS.txt` bereit:
+Unter [**GitHub Releases**](https://github.com/HvH-Hansen/informatik-lernreise/releases) stehen für jeden Release fertige Installationspakete inkl. `SHA256SUMS.txt` bereit:
 
 | Plattform / Dateisystem | Paketformate | Installation & Start |
 |---|---|---|
 | **Windows** (NTFS / exFAT) | `*-windows-setup.exe`, `*-windows-x64.zip` | `.exe`-Installer starten oder `.zip` entpacken & `Start_Lernreise.bat` / `install_windows.ps1` ausführen |
-| **Linux (Debian / Ubuntu)** | `*_all.deb` | `sudo apt install ./informatik-lernreise-kap0_<version>_all.deb` (Start mit `informatik-lernreise-kap0`) |
+| **Linux (Debian / Ubuntu)** | `*_all.deb` | `sudo apt install ./informatik-lernreise_<version>_all.deb` (Start mit `informatik-lernreise`) |
 | **Linux (Universal / Fedora / Arch)** | `*-linux-x86_64.tar.gz`, `*-linux-x86_64.tar.xz`, `.spec`, `PKGBUILD` | Archiv entpacken & `./install_linux.sh` ausführen |
-| **macOS** (APFS / HFS+) | `*-macos-apfs.dmg`, `*-macos.pkg`, `*-macos-universal.tar.gz` / `.zip` | `.dmg`/`.pkg` öffnen bzw. `Informatik Lernreise Kap0.app` nach `/Applications` kopieren |
+| **macOS** (APFS / HFS+) | `*-macos-apfs.dmg`, `*-macos.pkg`, `*-macos-universal.tar.gz` / `.zip` | `.dmg`/`.pkg` öffnen bzw. `Informatik Lernreise.app` nach `/Applications` kopieren |
 | **Reine Quellarchive** | `*-source.tar.gz`, `*-source.zip` | Entpacken & `Start_Lernreise.bat` / `Start_Lernreise.command` bzw. `index.html` öffnen |
 
 ### Option C: Direkt aus dem Git-Repository (für gemeinsame Weiterentwicklung)
 1. Repository klonen:
    ```bash
-   git clone https://github.com/HvH-Hansen/informatik-lernreise-kap0.git
-   cd informatik-lernreise-kap0
+   git clone https://github.com/HvH-Hansen/informatik-lernreise.git
+   cd informatik-lernreise
    ```
 2. Lokale Git-Hooks (DSGVO-Schutz & automatische Versionierung) aktivieren:
    ```powershell
@@ -62,8 +63,9 @@ Unter [**GitHub Releases**](https://github.com/HvH-Hansen/informatik-lernreise-k
 
 ---
 
-## Aufbau der Lernreise (6 Stationen)
+## Aufbau der Lernreise (Lernwelt-Archipel)
 
+### Insel 0 · Mediatown (Kapitel 0 · Vorkurs Medienbildung)
 | Station | Thema |
 |---|---|
 | **0.1** | Fachbegriffe |
@@ -73,9 +75,22 @@ Unter [**GitHub Releases**](https://github.com/HvH-Hansen/informatik-lernreise-k
 | **0.5** | Infos im Internet |
 | **0.6** | Präsentation |
 
-- **Motivation & Differenzierung:** Pro Station gibt es Pflichtaufgaben, Zusatzaufgaben, Stempel, bis zu 3 Sterne, Sammel-Abzeichen sowie ein sprachsensibles A2/B1-Scaffolding mit 3-Teile-Feedback.
+### Insel 1 · Systemia (Kapitel 1 · Informatiksysteme)
+| Station | Thema |
+|---|---|
+| **1.1** | Das EVA-Prinzip |
+| **1.2** | Woraus besteht ein Computer? |
+| **1.3** | Informatiksysteme, Hard- & Software |
+| **1.4** | Benutzerkonten & sichere Passwörter |
+| **1.5** | Speichermedien & Cloud |
+| **1.6** | Der Dateimanager & Pfade |
+| **1.7** | Alles im Blick & Teste dich |
+
+> Weitere Inseln (**Kapitel 2–7**: Bit-Atoll, Kryptonia, Algorithma, Block-Hafen, Neuronia, Kosmopolis) sind in der [`ROADMAP_LERNWELT.md`](ROADMAP_LERNWELT.md) dokumentiert.
+
+- **Motivation & Differenzierung:** Pro Station gibt es Pflichtaufgaben, Zusatzaufgaben, Stempel, bis zu 3 Sterne, Sammel-Abzeichen, Begleiter- & Wissens-Boot-Stufen sowie ein sprachsensibles A2/B1-Scaffolding mit 3-Teile-Feedback.
 - **Cloud-Spielstand & Gerätewechsel:** Zwischenstände werden über `Klasse|Vorname|Initial` im Tabellenblatt **`Spielstaende`** gesichert und beim erneuten Anmelden an einem anderen Schul-PC automatisch zusammengeführt und wiederhergestellt (`google_apps_script/Code.gs`).
-- **Zentrale Übersicht:** Alle erledigten Stationen, Stempel, Sterne und Abzeichen laufen gebündelt im Tabellenblatt **`Übersicht`** zusammen.
+- **Zentrale Übersicht:** Alle erledigten Stationen, Stempel, Sterne und Abzeichen laufen gebündelt im Tabellenblatt **`Übersicht`** zusammen (neue Kapitel-Spalten werden automatisch ergänzt).
 
 ---
 
@@ -83,7 +98,9 @@ Unter [**GitHub Releases**](https://github.com/HvH-Hansen/informatik-lernreise-k
 
 | Datei / Ordner | Funktion |
 |---|---|
-| [`index.html`](index.html) | Vollständige Lernreise (Hub + eingebettete Lernpfade `0.1–0.6`, GSAP/Lottie-UI) |
+| [`index.html`](index.html) | Vollständiger Lernreise-Hub (Archipel-Karte, Wissens-Boot, Kapitel 0 `0.1–0.6`, GSAP/Lottie-UI) |
+| [`kap1_lessons.js`](kap1_lessons.js) | Lernpfad-Engine & Stationen `1.1–1.7` für Insel 1 (Systemia · Kapitel 1) |
+| [`ROADMAP_LERNWELT.md`](ROADMAP_LERNWELT.md) | Ausbauplan aller 8 Inseln (Kapitel 0–7) & technischer Erweiterungsvertrag |
 | [`config.js`](config.js) | Endpunkt-Konfiguration (`window.PC00_CONFIG`) für die GitHub-Pages-Instanz |
 | [`config.example.js`](config.example.js) | Neutrale Vorlage für Forks und alle Installationspakete (`endpointUrl: ''`) |
 | [`google_apps_script/Code.gs`](google_apps_script/Code.gs) | Google-Apps-Script-Backend (`doGet` / `doPost`) für `Übersicht` & `Spielstaende` |

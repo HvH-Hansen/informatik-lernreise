@@ -3,7 +3,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-APP_BUNDLE_NAME="Informatik Lernreise Kap0.app"
+APP_BUNDLE_NAME="Informatik Lernreise.app"
 
 if [ -d "$SCRIPT_DIR/$APP_BUNDLE_NAME" ]; then
   SRC_APP="$SCRIPT_DIR/$APP_BUNDLE_NAME"
@@ -21,7 +21,7 @@ if [ ! -w "$TARGET_DIR" ]; then
 fi
 
 DEST_APP="$TARGET_DIR/$APP_BUNDLE_NAME"
-echo "=== Informatik Lernreise Kapitel 0 Installer (macOS) ==="
+echo "=== Informatik Lernreise Installer (macOS) ==="
 echo "Installiere App-Bundle nach: $DEST_APP"
 
 BACKUP_CFG=""
@@ -33,7 +33,7 @@ fi
 
 rm -rf "$DEST_APP"
 cp -R "$SRC_APP" "$DEST_APP"
-chmod +x "$DEST_APP/Contents/MacOS/Informatik-Lernreise-Kap0" || true
+chmod +x "$DEST_APP/Contents/MacOS/Informatik-Lernreise" || true
 
 if [ -n "$BACKUP_CFG" ] && [ -f "$BACKUP_CFG" ]; then
   cp "$BACKUP_CFG" "$DEST_APP/Contents/Resources/app/config.js"

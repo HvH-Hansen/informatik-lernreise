@@ -4,7 +4,7 @@
 scripts/release_manager.py
 ==========================
 Automatische SemVer-Versionsverwaltung (0.y.z), Changelog-Fortschreibung
-(`CHANGELOG.md`) und Git-Hook-Integration für die Informatik Lernreise Kapitel 0.
+(`CHANGELOG.md`) und Git-Hook-Integration für die Informatik Lernreise.
 
 Copyright (c) 2025-2026 HvH-Hansen (MIT License)
 """
@@ -165,7 +165,7 @@ def sync_version_files(version: str) -> list[str]:
             rf'\g<1>"{version}"',
         ),
         (
-            PROJECT_ROOT / "packaging" / "linux" / "informatik-lernreise-kap0.spec",
+            PROJECT_ROOT / "packaging" / "linux" / "informatik-lernreise.spec",
             r"^(Version:\s+)\S+",
             rf"\g<1>{version}",
         ),
@@ -195,7 +195,7 @@ def check_version_sync(version: str) -> dict[str, Any]:
         (PROJECT_ROOT / "README.md", r"badge/Version-v([0-9]+\.[0-9]+\.[0-9]+)-[a-zA-Z0-9_]+", version),
         (PROJECT_ROOT / "SECURITY.md", r"^\|\s*`([0-9]+\.[0-9]+\.x)`\s*\(aktuell\)\s*\|", series),
         (PROJECT_ROOT / "scripts" / "serve_local.py", r'^APP_VERSION\s*=\s*"([^"]+)"', version),
-        (PROJECT_ROOT / "packaging" / "linux" / "informatik-lernreise-kap0.spec", r"^Version:\s+(\S+)", version),
+        (PROJECT_ROOT / "packaging" / "linux" / "informatik-lernreise.spec", r"^Version:\s+(\S+)", version),
         (PROJECT_ROOT / "packaging" / "linux" / "PKGBUILD", r"^pkgver=(\S+)", version),
         (PROJECT_ROOT / "packaging" / "windows" / "installer.iss", r'^#define MyAppVersion\s+"([^"]+)"', version),
     ]

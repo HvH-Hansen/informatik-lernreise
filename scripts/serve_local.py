@@ -3,7 +3,7 @@
 """
 scripts/serve_local.py
 ======================
-Lokaler HTTP-Starter (127.0.0.1) für die Informatik Lernreise Kapitel 0.
+Lokaler HTTP-Starter (127.0.0.1) für die Informatik Lernreise.
 Nutzt ausschließlich die Python-Standardbibliothek (keine externen Pakete nötig).
 """
 
@@ -111,7 +111,7 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    parser = argparse.ArgumentParser(description="Lokaler Starter für Informatik Lernreise Kapitel 0")
+    parser = argparse.ArgumentParser(description="Lokaler Starter für Informatik Lernreise")
     parser.add_argument("--port", type=int, default=8780, help="Bevorzugter lokaler Port (Standard: 8780)")
     parser.add_argument("--open-browser", action="store_true", help="Lernreise direkt im Standardbrowser öffnen")
     parser.add_argument("--selftest", action="store_true", help="Selbsttest ausführen und beenden")
@@ -123,7 +123,7 @@ def main() -> None:
     srv = bind_local_server(args.port)
     port = srv.server_address[1]
     url = f"http://127.0.0.1:{port}/index.html"
-    print(f"=== Informatik Lernreise Kapitel 0 (v{APP_VERSION}) ===")
+    print(f"=== Informatik Lernreise (v{APP_VERSION}) ===")
     print(f"Lokale Adresse : {url}")
     print(f"Sync-Status    : {read_endpoint_status()}")
     print("Beenden mit Strg+C (dieses Fenster offen lassen, solange gelernt wird).")

@@ -1,6 +1,6 @@
 # Changelog
 
-Alle nennenswerten Änderungen an der **Informatik Lernreise Kapitel 0** werden in dieser Datei dokumentiert.
+Alle nennenswerten Änderungen an der **Informatik Lernreise** werden in dieser Datei dokumentiert.
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/) im Vorab-Stadium (`0.y.z`: neue Funktionsblöcke erhöhen `minor`, Fehlerbehebungen und Dokumentations-Updates erhöhen `patch`).
 

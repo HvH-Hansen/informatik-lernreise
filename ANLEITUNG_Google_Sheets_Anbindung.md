@@ -7,7 +7,7 @@
 Damit alle Auswertungen der Kinder automatisch zentral in einer Google-Tabelle landen (**ohne** JSON-Dateien einsammeln oder auswerten zu müssen) **und Spielstände an Schul-PCs später wieder geladen werden können**, richte einmalig die kostenlose Apps-Script-Brücke ein:
 
 1. **Google-Tabelle anlegen**
-   - Öffne [Google Sheets](https://sheets.google.com) und erstelle eine neue leere Tabelle (z. B. `Informatik 5-6 – Lernreise Kapitel 0`).
+   - Öffne [Google Sheets](https://sheets.google.com) und erstelle eine neue leere Tabelle (z. B. `Informatik 5-6 – Lernreise`).
 
 2. **Apps Script einfügen**
    - Klicke in der Tabelle oben im Menü auf **Erweiterungen → Apps Script**.
@@ -37,7 +37,7 @@ Damit alle Auswertungen der Kinder automatisch zentral in einer Google-Tabelle l
    - Auf GitHub speicherst du die Änderung direkt über **Commit changes…** (GitHub Pages übernimmt sie innerhalb von ca. 1 Minute).
 
 5. **Fertig – Auswertung ohne JSON!**
-   - Im Tabellenblatt **`Übersicht`** siehst du für jedes Kind sofort alle 6 Stationen (`✓` / `◐` / `○` inkl. Prozent & Sternen), Gesamt-Stempel, Gesamt-Sterne, Abzeichen und Zeitstempel.
+   - Im Tabellenblatt **`Übersicht`** siehst du für jedes Kind sofort alle Stationen (`✓` / `◐` / `○` inkl. Prozent & Sternen), Gesamt-Stempel, Gesamt-Sterne, Abzeichen und Zeitstempel.
    - Im zweiten Tabellenblatt **`Spielstaende`** werden automatisch die vollständigen Zwischenstände unter `klasse|vorname|initial` gesichert – meldet sich ein Kind eine Woche später an einem anderen Schul-PC wieder mit `Klasse + Vorname + 1. Buchstabe Nachname` an, wird sein bisheriger Spielstand automatisch wiederhergestellt und zusammengeführt.
 
 > [!IMPORTANT]

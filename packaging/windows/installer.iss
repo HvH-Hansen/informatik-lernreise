@@ -1,8 +1,8 @@
-; Inno Setup 6 Script für Informatik Lernreise Kapitel 0 (Windows)
-#define MyAppName "Informatik Lernreise Kapitel 0"
+; Inno Setup 6 Script für Informatik Lernreise (Windows)
+#define MyAppName "Informatik Lernreise"
 #define MyAppVersion "0.6.1"
 #define MyAppPublisher "HvH-Hansen (Hermann-von-Helmholtz-Realschule Wuppertal)"
-#define MyAppURL "https://github.com/HvH-Hansen/informatik-lernreise-kap0"
+#define MyAppURL "https://github.com/HvH-Hansen/informatik-lernreise"
 #define MyAppExeName "Start_Lernreise.bat"
 
 [Setup]
@@ -12,12 +12,12 @@ AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}/issues
-DefaultDirName={localappdata}\Informatik_Lernreise_Kap0
+DefaultDirName={localappdata}\Informatik_Lernreise
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=..\..\LICENSE
 OutputDir=..\..\dist\v{#MyAppVersion}
-OutputBaseFilename=informatik-lernreise-kap0-v{#MyAppVersion}-windows-setup
+OutputBaseFilename=informatik-lernreise-v{#MyAppVersion}-windows-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

@@ -1,7 +1,7 @@
 # Sicherheits- & Datenschutzrichtlinie (Security & DSGVO Policy)
 
 ## 1. Datenschutz & Schülerdaten (DSGVO / § 48 SchulG NRW)
-Die **Informatik Lernreise Kapitel 0** trennt strikt zwischen öffentlichem Lernmaterial und schulischer Auswertung:
+Die **Informatik Lernreise** trennt strikt zwischen öffentlichem Lernmaterial und schulischer Auswertung:
 - **Statische Auslieferung ohne Schülerdaten im Repo:** Über GitHub Pages (`index.html`, `config.js`) und die lokalen Installationspakete werden ausschließlich statische Aufgaben- und UI-Dateien ausgeliefert. Im Repository selbst werden keinerlei Schülerdaten gespeichert.
 - **Neutrale Konfiguration in Paketen:** Alle über GitHub Releases oder `scripts/build_packages.py` erzeugten Installationspakete enthalten eine neutrale `config.js` aus [`config.example.js`](config.example.js) (`endpointUrl: ''`), damit keine fremde Google-Sheets-Instanz angesprochen wird.
 - **Datensparsame Kennung:** Schülerinnen und Schüler melden sich lediglich mit `Klasse | Vorname | Initial` (erster Buchstabe des Nachnamens) an.

@@ -69,9 +69,9 @@ class TestReleaseAndPackages(unittest.TestCase):
             self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
 
             ver = build_packages.read_version()
-            win_zip = out_dir / f"informatik-lernreise-kap0-v{ver}-windows-x64.zip"
-            lin_tgz = out_dir / f"informatik-lernreise-kap0-v{ver}-linux-x86_64.tar.gz"
-            deb_pkg = out_dir / f"informatik-lernreise-kap0_{ver}_all.deb"
+            win_zip = out_dir / f"informatik-lernreise-v{ver}-windows-x64.zip"
+            lin_tgz = out_dir / f"informatik-lernreise-v{ver}-linux-x86_64.tar.gz"
+            deb_pkg = out_dir / f"informatik-lernreise_{ver}_all.deb"
 
             self.assertTrue(win_zip.is_file())
             self.assertTrue(lin_tgz.is_file())

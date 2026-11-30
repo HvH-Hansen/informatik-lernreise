@@ -17,7 +17,7 @@ if "%PY_CMD%"=="" (
 )
 
 if not "%PY_CMD%"=="" (
-    echo Starte Informatik Lernreise Kapitel 0 ueber lokalen Webserver ^(%PY_CMD%^)...
+    echo Starte Informatik Lernreise ueber lokalen Webserver ^(%PY_CMD%^)...
     %PY_CMD% scripts\serve_local.py --open-browser %*
     if not errorlevel 1 goto :eof
 )

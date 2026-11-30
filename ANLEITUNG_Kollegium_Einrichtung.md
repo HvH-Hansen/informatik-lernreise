@@ -1,6 +1,6 @@
 # Anleitung für Kolleginnen & Kollegen: Eigene Lernreise mit GitHub Pages, Google Sheets & lokaler Installation
 
-Diese Anleitung erklärt Schritt für Schritt und ohne technisches Vorwissen, wie du die **Informatik Lernreise Kapitel 0** für deine eigene Klasse einrichtest, Spielstände automatisch in **Google Sheets** speicherst (**ohne** eine einzige JSON-Datei einsammeln oder auswerten zu müssen), die Lernreise bei Bedarf **lokal auf Windows, macOS oder Linux** installierst und selbst am Repository mitarbeitest.
+Diese Anleitung erklärt Schritt für Schritt und ohne technisches Vorwissen, wie du die **Informatik Lernreise** für deine eigene Klasse einrichtest, Spielstände automatisch in **Google Sheets** speicherst (**ohne** eine einzige JSON-Datei einsammeln oder auswerten zu müssen), die Lernreise bei Bedarf **lokal auf Windows, macOS oder Linux** installierst und selbst am Repository mitarbeitest.
 
 ---
 
@@ -16,14 +16,14 @@ Diese Anleitung erklärt Schritt für Schritt und ohne technisches Vorwissen, wi
 
 ## Teil 1: Eigene GitHub-Pages-Seite für deine Klasse einrichten (ca. 3 Min.)
 
-Mit **GitHub Pages** erhältst du eine eigene kostenlose Schul-Webadresse (`https://<dein-benutzername>.github.io/informatik-lernreise-kap0/`), über die deine Schülerinnen und Schüler direkt im Browser arbeiten können.
+Mit **GitHub Pages** erhältst du eine eigene kostenlose Schul-Webadresse (`https://<dein-benutzername>.github.io/informatik-lernreise/`), über die deine Schülerinnen und Schüler direkt im Browser arbeiten können.
 
 1. **Bei GitHub anmelden**
    - Öffne [github.com](https://github.com) und melde dich an (oder lege kostenlos ein Konto an).
 2. **Repository forken (eigene Kopie anlegen)**
-   - Öffne das Haupt-Repository: [github.com/HvH-Hansen/informatik-lernreise-kap0](https://github.com/HvH-Hansen/informatik-lernreise-kap0).
+   - Öffne das Haupt-Repository: [github.com/HvH-Hansen/informatik-lernreise](https://github.com/HvH-Hansen/informatik-lernreise).
    - Klicke oben rechts auf **Fork → Create fork** (Option *Copy the main branch only* aktiv lassen).
-   - Du bist jetzt in deiner eigenen Kopie unter `github.com/<dein-benutzername>/informatik-lernreise-kap0`.
+   - Du bist jetzt in deiner eigenen Kopie unter `github.com/<dein-benutzername>/informatik-lernreise`.
 3. **Wichtig (DSGVO): `config.js` sofort auf deine eigene Schule/Klasse umstellen**
    - Öffne in deinem neuen Fork die Datei [`config.js`](config.js) und klicke oben rechts auf das **Stift-Symbol (Edit this file)**.
    - Standardmäßig steht dort noch die Beispiel-/Vorlagen-URL des Haupt-Repos. **Ersetze `endpointUrl`** durch:
@@ -38,7 +38,7 @@ Mit **GitHub Pages** erhältst du eine eigene kostenlose Schul-Webadresse (`http
    - Klicke auf **Save**.
 5. **Live-Adresse abrufen**
    - Nach ca. 1–2 Minuten erscheint oben auf der Pages-Seite deine fertige Internetadresse:
-     `https://<dein-benutzername>.github.io/informatik-lernreise-kap0/`
+     `https://<dein-benutzername>.github.io/informatik-lernreise/`
    - Diesen Link kannst du direkt in IServ, Teams, Padlet oder als Lesezeichen an den Schul-PCs verteilen.
 
 ---
@@ -49,7 +49,7 @@ Damit Kinder ihren Spielstand über mehrere Unterrichtsstunden und **auf verschi
 
 ### Schritt 1: Leere Google-Tabelle erstellen
 1. Öffne [sheets.google.com](https://sheets.google.com) in deinem Lehrer-Google-Konto.
-2. Erstelle eine neue leere Tabelle, z. B. mit dem Namen `Informatik 5-6 – Lernreise Kapitel 0 (Klasse 5a)`.
+2. Erstelle eine neue leere Tabelle, z. B. mit dem Namen `Informatik 5-6 – Lernreise (Klasse 5a)`.
 
 ### Schritt 2: Apps-Script-Brücke (`Code.gs`) einfügen
 1. Klicke in der Google-Tabelle oben im Menü auf **Erweiterungen → Apps Script**.
@@ -93,7 +93,7 @@ Beim allerersten Bereitstellen zeigt Google eine Standard-Warnung, weil du das S
 3. Bearbeite in Station **0.1 Fachbegriffe** eine Aufgabe und schließe den Player über **Zurück zur Karte** (oder sende im Reiter *Abgeben* manuell).
 4. Prüfe deine Google-Tabelle – es werden automatisch zwei Tabellenblätter angelegt:
    - **`Übersicht` (Auswertung für die Lehrkraft – ohne JSON!):**
-     Zeigt je Kind übersichtlich `Schüler-ID`, `Klasse`, `Vorname`, `Initial`, `Stempel (x / 6)`, `Sterne (x / 18)`, den Status aller 6 Stationen (`✓` erledigt mit `%` und Sternen, `◐` angefangen, `○` offen), gesammelte `Abzeichen` und `Letzte Abgabe`. Du kannst direkt in Google Sheets nach Klasse oder Namen filtern und sortieren.
+     Zeigt je Kind übersichtlich `Schüler-ID`, `Klasse`, `Vorname`, `Initial`, Gesamt-Stempel, Gesamt-Sterne, den Status aller Stationen (`✓` erledigt mit `%` und Sternen, `◐` angefangen, `○` offen; neue Kapitel-Spalten werden automatisch ergänzt), gesammelte `Abzeichen` und `Letzte Abgabe`. Du kannst direkt in Google Sheets nach Klasse oder Namen filtern und sortieren.
    - **`Spielstaende` (Cloud-Speicher für Schul-PCs):**
      Speichert automatisch den vollständigen Arbeitsstand unter `klasse|vorname|initial`. Meldet sich ein Kind eine Woche später an einem **anderen** Schul-PC wieder exakt mit `Klasse + Vorname + Initial` an, lädt die Lernreise seinen Spielstand automatisch aus der Cloud und führt ihn intelligent zusammen (`mergeSnapshots`), sodass bereits erledigte Aufgaben niemals verloren gehen.
 
@@ -105,15 +105,15 @@ Beim allerersten Bereitstellen zeigt Google eine Standard-Warnung, weil du das S
 
 ## Teil 3: Lernreise lokal auf dem eigenen Rechner installieren (Windows, macOS, Linux)
 
-Unter [**GitHub Releases**](https://github.com/HvH-Hansen/informatik-lernreise-kap0/releases) stehen fertige Installationspakete inkl. `SHA256SUMS.txt` für alle gängigen Betriebssysteme bereit. Alle Pakete werden aus Sicherheitsgründen mit einer **neutralen `config.js`** (`endpointUrl: ''`) ausgeliefert, damit keine fremden Google-Tabellen angesprochen werden.
+Unter [**GitHub Releases**](https://github.com/HvH-Hansen/informatik-lernreise/releases) stehen fertige Installationspakete inkl. `SHA256SUMS.txt` für alle gängigen Betriebssysteme bereit. Alle Pakete werden aus Sicherheitsgründen mit einer **neutralen `config.js`** (`endpointUrl: ''`) ausgeliefert, damit keine fremden Google-Tabellen angesprochen werden.
 
 | System | Datei im Release | Installation & Start |
 |---|---|---|
-| **Windows (Installer)** | `informatik-lernreise-kap0-v<VERSION>-windows-setup.exe` | Doppelklick auf die `.exe` → legt Startmenü- & Desktop-Verknüpfung an. |
-| **Windows (Portabel)** | `informatik-lernreise-kap0-v<VERSION>-windows-x64.zip` | Entpacken → `Start_Lernreise.bat` starten (oder `install_windows.ps1` per Rechtsklick *Mit PowerShell ausführen* für Desktop-Verknüpfung). |
-| **macOS** | `informatik-lernreise-kap0-v<VERSION>-macos-apfs.dmg` / `.pkg` / `-macos-universal.zip` | `.dmg` öffnen & `Informatik Lernreise Kap0.app` in `Programme` ziehen (oder `.pkg` ausführen; bei `.zip` optional `./install_macos.sh`). |
-| **Linux (Debian / Ubuntu)** | `informatik-lernreise-kap0_<VERSION>_all.deb` | `sudo apt install ./informatik-lernreise-kap0_<VERSION>_all.deb` → Start über Anwendungsmenü oder `informatik-lernreise-kap0`. |
-| **Linux (Universal)** | `informatik-lernreise-kap0-v<VERSION>-linux-x86_64.tar.gz` / `.tar.xz` | Entpacken → `./install_linux.sh` ausführen. |
+| **Windows (Installer)** | `informatik-lernreise-v<VERSION>-windows-setup.exe` | Doppelklick auf die `.exe` → legt Startmenü- & Desktop-Verknüpfung an. |
+| **Windows (Portabel)** | `informatik-lernreise-v<VERSION>-windows-x64.zip` | Entpacken → `Start_Lernreise.bat` starten (oder `install_windows.ps1` per Rechtsklick *Mit PowerShell ausführen* für Desktop-Verknüpfung). |
+| **macOS** | `informatik-lernreise-v<VERSION>-macos-apfs.dmg` / `.pkg` / `-macos-universal.zip` | `.dmg` öffnen & `Informatik Lernreise.app` in `Programme` ziehen (oder `.pkg` ausführen; bei `.zip` optional `./install_macos.sh`). |
+| **Linux (Debian / Ubuntu)** | `informatik-lernreise_<VERSION>_all.deb` | `sudo apt install ./informatik-lernreise_<VERSION>_all.deb` → Start über Anwendungsmenü oder `informatik-lernreise`. |
+| **Linux (Universal)** | `informatik-lernreise-v<VERSION>-linux-x86_64.tar.gz` / `.tar.xz` | Entpacken → `./install_linux.sh` ausführen. |
 
 **Lokal auch mit Google Sheets verbinden (optional):**
 Möchtest du auch bei einer lokalen Installation (z. B. über USB-Stick oder Schulserver) direkt in deine Google-Tabelle speichern, trage deine Web-App-URL einfach in die `config.js` im Installationsordner ein. Bei Updates per Installer/Paket bleibt eine bereits angepasste `config.js` erhalten.
@@ -128,12 +128,12 @@ Möchtest du auch bei einer lokalen Installation (z. B. über USB-Stick oder Sch
 3. Falls GitHub wegen deiner angepassten `config.js` einen Hinweis zeigt, achte darauf, dass deine `endpointUrl` in `config.js` erhalten bleibt.
 
 ### Eigene Verbesserungen zurückgeben (Pull Request / Team-Mitarbeit)
-- **Als Fork-Mitwirkende:** Erstelle einen Branch (z. B. `feat/station-04-aufgabe`), mache deine Änderungen und eröffne einen **Pull Request** gegen `HvH-Hansen/informatik-lernreise-kap0`. **Wichtig:** Committe dabei **nicht** deine private `config.js`-URL!
+- **Als Fork-Mitwirkende:** Erstelle einen Branch (z. B. `feat/station-04-aufgabe`), mache deine Änderungen und eröffne einen **Pull Request** gegen `HvH-Hansen/informatik-lernreise`. **Wichtig:** Committe dabei **nicht** deine private `config.js`-URL!
 - **Als direkt eingeladene Kollegin / Kollege (Collaborator):**
   1. Repository klonen:
      ```powershell
-     git clone https://github.com/HvH-Hansen/informatik-lernreise-kap0.git
-     cd informatik-lernreise-kap0
+     git clone https://github.com/HvH-Hansen/informatik-lernreise.git
+     cd informatik-lernreise
      ```
   2. Lokale Git-Hooks (DSGVO-Schutz + automatische Versionierung) aktivieren:
      - **Windows:** `py -3 scripts/release_manager.py --action install-hooks`

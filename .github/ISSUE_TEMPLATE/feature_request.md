@@ -6,7 +6,7 @@ labels: enhancement
 ---
 
 ## Ziel / Unterrichtlicher Nutzen
-Welcher Lernprozess, welche Station (`0.1–0.6`) oder welcher Lehrkraft-Workflow soll verbessert werden?
+Welcher Lernprozess, welche Insel/Station (z. B. `0.1–0.6`, `1.1–1.7` oder geplante Kapitel `2–7`) oder welcher Lehrkraft-Workflow soll verbessert werden?
 
 ## Vorgeschlagene Umsetzung
 Skizziere kurz die gewünschte Änderung (z. B. neue Hilfekarte, A2/B1-Formulierung, 3-Teile-Feedback, Google-Sheets-Auswertung).

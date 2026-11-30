@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Installiert die Informatik Lernreise Kapitel 0 lokal unter Windows.
+    Installiert die Informatik Lernreise lokal unter Windows.
 .DESCRIPTION
     Kopiert bei Bedarf die Lernreise-Dateien in das Zielverzeichnis (bewahrt eine vorhandene config.js),
     prueft den lokalen Starter (falls Python 3 vorhanden) und legt Desktop- sowie Startmenue-Verknuepfungen an.
@@ -25,11 +25,11 @@ if ([string]::IsNullOrWhiteSpace($InstallDir)) {
     if ($InPlace -or (Test-Path (Join-Path $ScriptDir "index.html"))) {
         $InstallDir = $SourceDir
     } else {
-        $InstallDir = Join-Path $env:LOCALAPPDATA "Informatik_Lernreise_Kap0"
+        $InstallDir = Join-Path $env:LOCALAPPDATA "Informatik_Lernreise"
     }
 }
 
-Write-Host "=== Informatik Lernreise Kapitel 0 Installer (Windows) ===" -ForegroundColor Cyan
+Write-Host "=== Informatik Lernreise Installer (Windows) ===" -ForegroundColor Cyan
 Write-Host "Installationsverzeichnis: $InstallDir"
 
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
@@ -95,15 +95,15 @@ if (-not $NoShortcut) {
     $WshShell = New-Object -ComObject WScript.Shell
     $BatPath = Join-Path $InstallDir "Start_Lernreise.bat"
     $DesktopPath = [Environment]::GetFolderPath("Desktop")
-    $StartMenuDir = Join-Path ([Environment]::GetFolderPath("Programs")) "Informatik Lernreise Kapitel 0"
+    $StartMenuDir = Join-Path ([Environment]::GetFolderPath("Programs")) "Informatik Lernreise"
     New-Item -ItemType Directory -Force -Path $StartMenuDir | Out-Null
 
     foreach ($TargetDir in @($DesktopPath, $StartMenuDir)) {
-        $LnkPath = Join-Path $TargetDir "Informatik Lernreise Kap. 0.lnk"
+        $LnkPath = Join-Path $TargetDir "Informatik Lernreise.lnk"
         $Shortcut = $WshShell.CreateShortcut($LnkPath)
         $Shortcut.TargetPath = $BatPath
         $Shortcut.WorkingDirectory = $InstallDir
-        $Shortcut.Description = "Informatik Lernreise Kapitel 0 starten"
+        $Shortcut.Description = "Informatik Lernreise starten"
         $Shortcut.Save()
     }
     Write-Host "Desktop- und Startmenue-Verknuepfung erstellt." -ForegroundColor Green

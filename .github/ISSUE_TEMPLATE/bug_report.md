@@ -1,6 +1,6 @@
 ---
 name: Fehlerbericht (Bug Report)
-about: Melde einen Fehler in der Lernreise (Stationen 0.1–0.6), im Cloud-Save oder im Google Apps Script
+about: Melde einen Fehler in der Lernreise (Mediatown, Systemia & weitere Inseln), im Cloud-Save oder im Google Apps Script
 title: "fix: "
 labels: bug
 ---
@@ -9,13 +9,10 @@ labels: bug
 Kurze, präzise Beschreibung, was nicht wie erwartet funktioniert.
 
 ## Betroffener Bereich
-- [ ] Hub / Übersicht (`index.html`)
-- [ ] Station 0.1 (Fachbegriffe)
-- [ ] Station 0.2 (Maus & Tastatur)
-- [ ] Station 0.3 (Arbeiten am PC)
-- [ ] Station 0.4 (Textverarbeitung)
-- [ ] Station 0.5 (Infos im Internet)
-- [ ] Station 0.6 (Präsentation)
+- [ ] Hub / Archipel-Übersicht (`index.html`)
+- [ ] Insel 0 · Mediatown (Stationen `0.1–0.6`)
+- [ ] Insel 1 · Systemia (Stationen `1.1–1.7`, `kap1_lessons.js`)
+- [ ] Weitere Inseln / Roadmap (`Kapitel 2–7`)
 - [ ] Cloud-Spielstand / Google Sheets (`google_apps_script/Code.gs`, `config.js`)
 - [ ] Barrierefreiheit / A2/B1-Scaffolding / Feedback
 

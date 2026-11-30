@@ -102,7 +102,7 @@ for (const rel of [
   'packaging/windows/installer.iss',
   'packaging/windows/install_windows.ps1',
   'packaging/linux/install_linux.sh',
-  'packaging/linux/informatik-lernreise-kap0.spec',
+  'packaging/linux/informatik-lernreise.spec',
   'packaging/linux/PKGBUILD'
 ]) {
   const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');

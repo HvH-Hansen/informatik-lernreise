@@ -1,18 +1,18 @@
-# Maintainer: HvH-Hansen <https://github.com/HvH-Hansen/informatik-lernreise-kap0>
-pkgname=informatik-lernreise-kap0
+# Maintainer: HvH-Hansen <https://github.com/HvH-Hansen/informatik-lernreise>
+pkgname=informatik-lernreise
 pkgver=0.6.1
 pkgrel=1
-pkgdesc="Interaktive Informatik-Lernreise Kapitel 0 (Klasse 5/6) mit optionaler Google-Sheets-Auswertung"
+pkgdesc="Interaktive Informatik-Lernreise & Lernwelt (Klasse 5/6) mit optionaler Google-Sheets-Auswertung"
 arch=('any')
-url="https://github.com/HvH-Hansen/informatik-lernreise-kap0"
+url="https://github.com/HvH-Hansen/informatik-lernreise"
 license=('MIT')
 optdepends=('python: Lokaler Webserver für optimale Cloud-Sync-Unterstützung')
-backup=('opt/informatik-lernreise-kap0/config.js')
-source=("informatik-lernreise-kap0-v${pkgver}-source.tar.gz")
+backup=('opt/informatik-lernreise/config.js')
+source=("informatik-lernreise-v${pkgver}-source.tar.gz")
 sha256sums=('SKIP')
 
 package() {
-  cd "${srcdir}/informatik-lernreise-kap0-v${pkgver}"
+  cd "${srcdir}/informatik-lernreise-v${pkgver}"
   install -dm755 "${pkgdir}/opt/${pkgname}/scripts"
   cp -a VERSION LICENSE NOTICE README.md CHANGELOG.md \
     ANLEITUNG_Kollegium_Einrichtung.md ANLEITUNG_Google_Sheets_Anbindung.md \
@@ -25,7 +25,7 @@ package() {
   cat > "${pkgdir}/usr/bin/${pkgname}" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
-APP_DIR="/opt/informatik-lernreise-kap0"
+APP_DIR="/opt/informatik-lernreise"
 cd "$APP_DIR"
 for cand in python3 python; do
   if command -v "$cand" >/dev/null 2>&1; then
@@ -38,7 +38,7 @@ exec xdg-open "$APP_DIR/index.html"
 EOF
   chmod 755 "${pkgdir}/usr/bin/${pkgname}"
 
-  install -Dm644 packaging/linux/informatik-lernreise-kap0.desktop \
+  install -Dm644 packaging/linux/informatik-lernreise.desktop \
     "${pkgdir}/usr/share/applications/${pkgname}.desktop"
   install -Dm644 assets/icon.svg \
     "${pkgdir}/usr/share/icons/hicolor/scalable/apps/${pkgname}.svg"

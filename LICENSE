@@ -24,7 +24,7 @@ SOFTWARE.
 
 Datenschutz- & Nutzungshinweis (DSGVO / § 48 SchulG NRW):
 Dieses Repository enthält ausschließlich den Quellcode, die Aufgabeninhalte und
-das generische Apps-Script-Backend der Informatik-Lernreise Kapitel 0.
+das generische Apps-Script-Backend der Informatik-Lernreise.
 Personenbezogene Klassenlisten, vollständige Schülernamen, Leistungsübersichten
 oder Exportdateien werden zu keinem Zeitpunkt in diesem Repository gespeichert
 und liegen bei Produktivnutzung in einer eigenen Google-Sheets-Instanz allein in

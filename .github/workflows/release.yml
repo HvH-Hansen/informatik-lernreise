@@ -94,7 +94,7 @@ jobs:
         env:
           VER: ${{ needs.version-and-changelog.outputs.version }}
         run: |
-          DEB="dist/v${VER}/informatik-lernreise-kap0_${VER}_all.deb"
+          DEB="dist/v${VER}/informatik-lernreise_${VER}_all.deb"
           dpkg-deb --info "$DEB"
           dpkg-deb --contents "$DEB" | head -n 30
 
@@ -127,21 +127,21 @@ jobs:
           python scripts/build_packages.py --macos-stage-dir stage_macos --output-dir build_tmp
 
           mkdir -p stage_dmg
-          cp -R "stage_macos/Informatik Lernreise Kap0.app" stage_dmg/
+          cp -R "stage_macos/Informatik Lernreise.app" stage_dmg/
           ln -s /Applications stage_dmg/Applications
           hdiutil create \
-            -volname "Informatik Lernreise Kap0 v${VER}" \
+            -volname "Informatik Lernreise v${VER}" \
             -srcfolder stage_dmg \
             -ov -format UDZO \
             -fs APFS \
-            "macos_out/informatik-lernreise-kap0-v${VER}-macos-apfs.dmg"
+            "macos_out/informatik-lernreise-v${VER}-macos-apfs.dmg"
 
           pkgbuild \
-            --component "stage_macos/Informatik Lernreise Kap0.app" \
+            --component "stage_macos/Informatik Lernreise.app" \
             --install-location /Applications \
-            --identifier "de.hvh-wuppertal.informatik-lernreise-kap0" \
+            --identifier "de.hvh-wuppertal.informatik-lernreise" \
             --version "${VER}" \
-            "macos_out/informatik-lernreise-kap0-v${VER}-macos.pkg"
+            "macos_out/informatik-lernreise-v${VER}-macos.pkg"
 
       - name: macOS Native-Artefakte hochladen
         uses: actions/upload-artifact@v4
@@ -223,7 +223,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.version-and-changelog.outputs.version }}
-          name: Informatik Lernreise Kapitel 0 v${{ needs.version-and-changelog.outputs.version }}
+          name: Informatik Lernreise v${{ needs.version-and-changelog.outputs.version }}
           body_path: RELEASE_NOTES.md
           prerelease: ${{ startsWith(needs.version-and-changelog.outputs.version, '0.') }}
           files: release_assets/*
