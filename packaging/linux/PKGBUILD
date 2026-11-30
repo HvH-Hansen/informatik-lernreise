@@ -1,6 +1,6 @@
 # Maintainer: HvH-Hansen <https://github.com/HvH-Hansen/informatik-lernreise>
 pkgname=informatik-lernreise
-pkgver=0.6.1
+pkgver=0.6.2
 pkgrel=1
 pkgdesc="Interaktive Informatik-Lernreise & Lernwelt (Klasse 5/6) mit optionaler Google-Sheets-Auswertung"
 arch=('any')
