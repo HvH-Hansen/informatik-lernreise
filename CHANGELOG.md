@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an der **Informatik Lernreise** werden in dieser 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/) im Vorab-Stadium (`0.y.z`: neue Funktionsblöcke erhöhen `minor`, Fehlerbehebungen und Dokumentations-Updates erhöhen `patch`).
 
 <!-- AUTO-CHANGELOG:START -->
+## [0.7.0] - 2026-12-05 (`d095037`)
+
+### Hinzugefügt
+- **feat(design):** HvH-Portal-Designsystem, ruhiges Systemia-Theme, SVG-UI-Icons und lokale Fonts/Skripte
+
 ## [0.6.2] - 2026-11-30 (`fd1b69e`)
 
 ### Wartung & Pakete

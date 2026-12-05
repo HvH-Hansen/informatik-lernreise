@@ -11,7 +11,7 @@ Die **Informatik Lernreise** trennt strikt zwischen öffentlichem Lernmaterial u
 ## 2. Unterstützte Versionen
 | Version | Unterstützt | Hinweis |
 |---|---|---|
-| `0.6.x` (aktuell) | Ja | Aktive Weiterentwicklung, Kollegiums-Einrichtung, Cross-OS-Pakete & Sicherheits-/Datenschutz-Updates |
+| `0.7.x` (aktuell) | Ja | Aktive Weiterentwicklung, Kollegiums-Einrichtung, Cross-OS-Pakete & Sicherheits-/Datenschutz-Updates |
 | `< 0.4.0` | Nein | Frühere Stände ohne Cross-OS-Pakete & automatisierte Paket-Verifikation |
 
 ## 3. Sicherheitslücke oder Datenschutzvorfall melden
