@@ -3,12 +3,12 @@ Copyright (c) 2025-2026 HvH-Hansen (Hermann-von-Helmholtz-Realschule Wuppertal)
 
 Dieses Produkt wird unter der MIT-Lizenz veröffentlicht (siehe Datei LICENSE).
 
-Verwendete Drittanbieter-Bibliotheken und Schriftarten (Laufzeit / CDN):
-- GSAP (GreenSock Animation Platform) via jsDelivr CDN
+Verwendete Drittanbieter-Bibliotheken und Schriftarten (100 % lokal gebündelt, ohne externes CDN):
+- GSAP (GreenSock Animation Platform) v3.12.7 (`assets/vendor/gsap.min.js`)
   Standard "No Charge" GreenSock License (https://gsap.com/standard-license/)
-- Lottie-Web (`lottie-web`) via jsDelivr CDN
+- Lottie-Web (`lottie-web`) v5.12.2 (`assets/vendor/lottie_svg.min.js`)
   MIT License
-- Google Fonts: `Lexend` & `Fredoka`
+- Schriftarten `Lexend` & `Fredoka` (`assets/fonts/`)
   SIL Open Font License 1.1 (OFL-1.1)
 
 Optionales Backend:
