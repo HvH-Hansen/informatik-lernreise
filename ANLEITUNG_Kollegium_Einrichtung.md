@@ -22,12 +22,12 @@ Wenn an eurer Schule bereits die zentrale GitHub-Pages-Seite (`https://hvh-hanse
 ### 1. Im Unterricht mit der Klasse starten
 1. Teile deinen Schülerinnen und Schülern den Link zur gemeinsamen Lernreise mit (z. B. über IServ, Teams oder als Browser-Lesezeichen):
    `https://hvh-hansen.github.io/informatik-lernreise/`
-2. Beim Start wählen die Kinder zuerst **ihre Klasse (`5a`–`6f`)** im Dropdown-Feld aus und geben **Vorname** + **1. Buchstaben des Nachnamens** ein (z. B. `5c | Mia | K`).
+2. Beim Start wählen die Kinder zuerst **ihre Klasse (`5a–5c` / `6a–6d`)** im Dropdown-Feld aus und geben **Vorname** + **1. Buchstaben des Nachnamens** ein (z. B. `5c | Mia | K`).
 3. **Wichtig für Schul-PCs:** Erkläre den Kindern, dass sie sich beim nächsten Mal **exakt gleich** anmelden (z. B. immer ohne Spitzname und mit dem ersten Buchstaben des Nachnamens). Dann lädt die Lernreise ihren Spielstand automatisch aus dem Tabellenblatt `Spielstaende` nach – auch an einem anderen PC im Raum!
 
 ### 2. Ergebnisse deiner eigenen Klasse im gemeinsamen Google Sheet auswerten
 Alle 5er- und 6er-Klassen laufen zentral in derselben Google-Tabelle zusammen, bleiben aber sauber getrennt:
-- **Reiter `Klassen-Übersicht`:** Zeigt automatisch pro Klasse (`5a`–`6f`) die Anzahl der aktiven Lernenden und die aktuelle **Ø Note (1–5)**.
+- **Reiter `Klassen-Übersicht`:** Zeigt automatisch pro Klasse (`5a–5c`, `6a–6d`) die Anzahl der aktiven Lernenden und die aktuelle **Ø Note (1–5)**.
 - **Reiter `Übersicht` mit Filteransicht nutzen (Wichtig im Kollegium!):**
   - Damit ihr euch gegenseitig nicht den Filter verstellt, nutzt **Filteransichten** statt des normalen Filters:
     1. Klicke im Menü auf **Daten → Filteransichten → Neue Filteransicht erstellen**.
@@ -135,7 +135,7 @@ Beim allerersten Bereitstellen zeigt Google eine Standard-Warnung, weil du das S
 4. Prüfe deine Google-Tabelle – es werden automatisch zwei Tabellenblätter angelegt:
    - **`Übersicht` (Auswertung für die Lehrkraft – ohne JSON!):**
      Zeigt je Kind übersichtlich `Schüler-ID`, `Klasse`, `Vorname`, `Initial`, Gesamt-Stempel, Gesamt-Sterne (`0–5` je Station), `Ø Note (1–5)`, `Niveau-Mix` (`E:… · S:… · P:…`), `Diagnostik` (`Ø Qualität · Lösungshilfen · Rate-Warnungen`), den Status aller Stationen (`✓` erledigt mit `%`, Sternen, Note und Niveau), gesammelte `Abzeichen` und `Letzte Abgabe`. Über **Filteransichten** können mehrere Lehrkräfte gleichzeitig ihre eigenen Klassen filtern.
-   - **`Klassen-Übersicht` & `Leistungshistorie`:** Automatische Klassenstatistik (`5a`–`6f`) sowie chronologische Entwicklungshistorie je Kind.
+   - **`Klassen-Übersicht` & `Leistungshistorie`:** Automatische Klassenstatistik (`5a–5c`, `6a–6d`) sowie chronologische Entwicklungshistorie je Kind.
    - **`Spielstaende` (Cloud-Speicher für Schul-PCs):**
      Speichert automatisch den vollständigen Arbeitsstand unter `klasse|vorname|initial`. Meldet sich ein Kind eine Woche später an einem **anderen** Schul-PC wieder exakt mit `Klasse + Vorname + Initial` an, lädt die Lernreise seinen Spielstand automatisch aus der Cloud und führt ihn intelligent zusammen (`mergeSnapshots`), sodass bereits erledigte Aufgaben niemals verloren gehen.
 

@@ -62,7 +62,7 @@ Falls du `Code.gs` schon früher bereitgestellt hast, musst du die URL in `confi
 4. **Bestandsdaten & neue Reiter prüfen:**
    - Alle bisherigen Schülerzeilen, eigene Notizspalten (z. B. `Lehrkraft-Notiz`) und alle gespeicherten Spielstände in **`Spielstaende`** bleiben **100 % erhalten** (`5b|lisa|m` etc. werden unverändert weitergeführt).
    - Alte 3-Sterne-Stände werden beim nächsten Sync automatisch und verlustfrei in die neue **1–5-Sterne-/Notenskala** übersetzt.
-   - In **`Übersicht`** werden automatisch `Ø Note (1–5)`, `Niveau-Mix` und `Diagnostik` ergänzt; zusätzlich entstehen die Reiter **`Leistungshistorie`** und **`Klassen-Übersicht`** (inkl. Klassen-Dropdown `5a`–`6f` auf GitHub Pages).
+   - In **`Übersicht`** werden automatisch `Ø Note (1–5)`, `Niveau-Mix` und `Diagnostik` ergänzt; zusätzlich entstehen die Reiter **`Leistungshistorie`** und **`Klassen-Übersicht`** (inkl. Klassen-Dropdown `5a–5c` / `6a–6d` auf GitHub Pages).
 5. **Kollegium freischalten (DSGVO beachten):**
    - Gib die Google-Tabelle über **Freigeben** gezielt nur für die **Google-Konten der unterrichtenden Fachkolleginnen und -kollegen** frei (niemals „Jeder mit dem Link“!).
    - Weise Kolleginnen und Kollegen auf **Daten → Filteransichten** hin (siehe [`ANLEITUNG_Kollegium_Einrichtung.md`](ANLEITUNG_Kollegium_Einrichtung.md) Teil 0), damit alle gleichzeitig ihre Klasse auswerten können.

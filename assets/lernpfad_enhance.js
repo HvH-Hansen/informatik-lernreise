@@ -1,10 +1,10 @@
 // Gemeinsame Erweiterung für Informatik-Lernreise (Hub, Kapitel 0 & Kapitel 1)
 // Enthält: 1-5-Sterne-/Noten-Logik, 3-Stufen-Differenzierung (Einsteiger/Standard/Profi),
-// 26 Freitext->Lückentext-Varianten, Feedback-Box unter Aufgaben, Anti-Guessing-Schutz & Klassen 5a-6f.
+// 26 Freitext->Lückentext-Varianten, Feedback-Box unter Aufgaben, Anti-Guessing-Schutz & Klassen 5a-5c / 6a-6d.
 (function (root) {
   'use strict';
 
-  var DEFAULT_CLASSES = ['5a', '5b', '5c', '5d', '5e', '5f', '6a', '6b', '6c', '6d', '6e', '6f'];
+  var DEFAULT_CLASSES = ['5a', '5b', '5c', '6a', '6b', '6c', '6d'];
 
   function getClasses() {
     var cfg = root.PC00_CONFIG;

@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an der **Informatik Lernreise** werden in dieser 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/) im Vorab-Stadium (`0.y.z`: neue Funktionsblöcke erhöhen `minor`, Fehlerbehebungen und Dokumentations-Updates erhöhen `patch`).
 
 <!-- AUTO-CHANGELOG:START -->
+## [0.8.1] - 2026-12-07
+
+### Behoben
+- **fix(config):** Klassenauswahl in Startbildschirmen, Konfiguration, Tests und Anleitungen auf die realen Klassen `5a–5c` und `6a–6d` (zzgl. Option „Andere Klasse …“) angepasst.
+
 ## [0.8.0] - 2026-12-07
 
 ### Hinzugefügt

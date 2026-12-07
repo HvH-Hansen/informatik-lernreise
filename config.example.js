@@ -6,5 +6,5 @@ window.PC00_CONFIG = {
   autoSync: true,
   teacherLabel: 'Lehrkraft',
   schoolMode: 'shared-5-6',
-  classes: ['5a', '5b', '5c', '5d', '5e', '5f', '6a', '6b', '6c', '6d', '6e', '6f']
+  classes: ['5a', '5b', '5c', '6a', '6b', '6c', '6d']
 };

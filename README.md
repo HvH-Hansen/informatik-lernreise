@@ -1,6 +1,6 @@
 # Informatik-Lernreise (Klasse 5/6 · Lernwelt-Archipel)
 
-[![Version](https://img.shields.io/badge/Version-v0.8.0-3730a3)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-v0.8.1-3730a3)](CHANGELOG.md)
 [![Lizenz](https://img.shields.io/badge/Lizenz-MIT-16a34a)](LICENSE)
 [![Plattformen](https://img.shields.io/badge/Plattformen-Web%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-0284c7)](https://github.com/HvH-Hansen/informatik-lernreise/releases)
 [![GitHub Pages](https://img.shields.io/badge/Live-GitHub%20Pages-0284c7)](https://hvh-hansen.github.io/informatik-lernreise/)
@@ -89,7 +89,7 @@ Unter [**GitHub Releases**](https://github.com/HvH-Hansen/informatik-lernreise/r
 > Weitere Inseln (**Kapitel 2–7**: Bit-Atoll, Kryptonia, Algorithma, Block-Hafen, Neuronia, Kosmopolis) sind in der [`ROADMAP_LERNWELT.md`](ROADMAP_LERNWELT.md) dokumentiert.
 
 - **Motivation & Differenzierung:** Pro Aufgabe gibt es einen **3-Stufen-Schalter (`Einsteiger · Standard · Profi`)** (z. B. Freitext als Lückentext für Einsteiger vs. Transferauftrag für Profi), **Klick-Schutz (3s-Lesepause)** gegen blindes Raten, Stempel, **1–5 Sterne gekoppelt an Noten 1–5**, Sammel-Abzeichen, Begleiter- & Wissens-Boot-Stufen sowie ein sprachsensibles A2/B1-Scaffolding mit 3-Teile-Feedback.
-- **Mehrklassen-Betrieb (5a–6f) & Cloud-Spielstand:** Klassen-Auswahl für alle 5er- und 6er-Klassen; Zwischenstände werden über `Klasse|Vorname|Initial` im Tabellenblatt **`Spielstaende`** gesichert und beim erneuten Anmelden an einem anderen Schul-PC automatisch zusammengeführt (`google_apps_script/Code.gs`).
+- **Mehrklassen-Betrieb (5a–5c & 6a–6d) & Cloud-Spielstand:** Klassen-Auswahl für alle 5er- und 6er-Klassen; Zwischenstände werden über `Klasse|Vorname|Initial` im Tabellenblatt **`Spielstaende`** gesichert und beim erneuten Anmelden an einem anderen Schul-PC automatisch zusammengeführt (`google_apps_script/Code.gs`).
 - **Zentrale Übersicht, Historie & Diagnostik:** Alle erledigten Stationen, Stempel, Sterne (1–5), `Ø Note (1–5)`, `Niveau-Mix`, `Diagnostik` (Hilfen & Rate-Warnungen) und Abzeichen laufen in **`Übersicht`**, **`Leistungshistorie`** und **`Klassen-Übersicht`** zusammen (neue Kapitel-Spalten werden automatisch ergänzt).
 
 ---
@@ -100,7 +100,7 @@ Unter [**GitHub Releases**](https://github.com/HvH-Hansen/informatik-lernreise/r
 |---|---|
 | [`index.html`](index.html) | Vollständiger Lernreise-Hub (Archipel-Karte, Wissens-Boot, Kapitel 0 `0.1–0.6`, GSAP/Lottie-UI) |
 | [`kap1_lessons.js`](kap1_lessons.js) | Lernpfad-Engine & Stationen `1.1–1.7` für Insel 1 (Systemia · Kapitel 1) |
-| [`assets/lernpfad_enhance.js`](assets/lernpfad_enhance.js) | 3-Stufen-Differenzierung, 1–5-Sterne-/Noten-Logik, Klick-Schutz, Feedback-Boxen & Klassenauswahl `5a`–`6f` |
+| [`assets/lernpfad_enhance.js`](assets/lernpfad_enhance.js) | 3-Stufen-Differenzierung, 1–5-Sterne-/Noten-Logik, Klick-Schutz, Feedback-Boxen & Klassenauswahl `5a–5c` / `6a–6d` |
 | [`ROADMAP_LERNWELT.md`](ROADMAP_LERNWELT.md) | Ausbauplan aller 8 Inseln (Kapitel 0–7) & technischer Erweiterungsvertrag |
 | [`config.js`](config.js) | Endpunkt-Konfiguration (`window.PC00_CONFIG`) für die GitHub-Pages-Instanz |
 | [`config.example.js`](config.example.js) | Neutrale Vorlage für Forks und alle Installationspakete (`endpointUrl: ''`) |

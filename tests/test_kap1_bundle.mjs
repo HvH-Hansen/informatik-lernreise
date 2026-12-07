@@ -325,7 +325,7 @@ const enhSb = { window: {} }; enhSb.window = enhSb;
 vm.runInNewContext(enhSrc, enhSb, { filename: 'assets/lernpfad_enhance.js' });
 
 assert.equal(enhSb.HVH_CLASSES.normalizeKlasse('Klasse 5 B'), '5b');
-assert.equal(enhSb.HVH_CLASSES.DEFAULT_CLASSES.length, 12, 'Should cover 5a-5f and 6a-6f');
+assert.deepEqual(Array.from(enhSb.HVH_CLASSES.DEFAULT_CLASSES), ['5a', '5b', '5c', '6a', '6b', '6c', '6d'], 'Should cover 5a-5c and 6a-6d');
 
 const textKeys = Object.keys(enhSb.HVH_DIFF_TEXTS);
 assert.equal(textKeys.length, 26, 'Must define all 26 Freitext->Cloze differentiations across Kap 0 & 1');
