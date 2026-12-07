@@ -20,7 +20,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-APP_VERSION = "0.7.0"
+APP_VERSION = "0.8.0"
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -70,6 +70,7 @@ def run_selftest() -> int:
     required = [
         PROJECT_ROOT / "index.html",
         PROJECT_ROOT / "kap1_lessons.js",
+        PROJECT_ROOT / "assets" / "lernpfad_enhance.js",
         PROJECT_ROOT / "config.js",
         PROJECT_ROOT / "google_apps_script" / "Code.gs",
         PROJECT_ROOT / "VERSION",
@@ -84,7 +85,7 @@ def run_selftest() -> int:
     thread = threading.Thread(target=srv.serve_forever, daemon=True)
     thread.start()
     try:
-        for route in ("/index.html", "/kap1_lessons.js", "/config.js"):
+        for route in ("/index.html", "/kap1_lessons.js", "/assets/lernpfad_enhance.js", "/config.js"):
             url = f"http://127.0.0.1:{port}{route}"
             with urllib.request.urlopen(url, timeout=5) as resp:
                 if resp.status != 200:

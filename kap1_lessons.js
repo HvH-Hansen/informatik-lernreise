@@ -1852,6 +1852,11 @@ textarea:focus{background:var(--surface);border-color:var(--accent);outline:none
 function kap1Runtime(DEF, CTX){
 'use strict';
 
+const ENH = () => window.HVH_DIFF;
+const RAT = () => window.HVH_RATING;
+const CLS = () => window.HVH_CLASSES;
+if (ENH()) ENH().injectStyles();
+
 const $ = (s, r = document) => r.querySelector(s);
 function h(tag, attrs, ...kids){
   const e = document.createElement(tag);
@@ -1942,16 +1947,20 @@ function freshState(student){
   return {schema:LESSON.prefix.toLowerCase() + '-lernpfad-v2', student, startedAt:iso(), lastSavedAt:null, current:PAGES[0].id,
     activeSec:0, stationSec:{}, idle:[], tabLeaves:0, awaySec:0, exports:[], tasks:{}, infoSeen:{}};
 }
-function T(id){ return S.tasks[id] || (S.tasks[id] = {status:'offen', parts:{}, attempts:0, hints:0, help:{}, solutionCount:0, firstAt:null, doneAt:null}); }
+function T(id){ return S.tasks[id] || (S.tasks[id] = {status:'offen', level:'standard', parts:{}, attempts:0, hints:0, help:{}, solutionCount:0, guessCount:0, firstAt:null, doneAt:null}); }
 function P(id, key){ const t = T(id); return t.parts[key] || (t.parts[key] = {done:false}); }
 function touch(id){ const t = T(id); if (t.status === 'offen'){ t.status = 'begonnen'; t.firstAt = iso(); refreshNav(); saveSoon(); } }
 
 let lastProgress = Date.now(), lastInput = Date.now(), idleStart = null, awayStart = null, nudged = false;
 function partDone(id, key, data){
   const p = P(id, key); const wasDone = p.done;
-  Object.assign(p, data || {}, {done:true});
+  const lv = (data && data.level) || p.selectedLevel || p.level || T(id).level || 'standard';
+  Object.assign(p, data || {}, {done:true, level:lv, solvedLevel:lv, selectedLevel:lv});
   if (!p.doneAt) p.doneAt = iso();
   const t = T(id);
+  t.level = lv;
+  t.solvedLevel = lv;
+  t.selectedLevel = lv;
   if (!t.firstAt) t.firstAt = iso();
   if (TASKS[id].parts.every(k => t.parts[k] && t.parts[k].done)){
     if (t.status !== 'erledigt'){ t.status = 'erledigt'; t.doneAt = iso(); celebrate(TASKS[id].type === 'zusatz' ? 'Zusatz geschafft! ⭐' : 'Geschafft! ✓'); }
@@ -1961,6 +1970,17 @@ function partDone(id, key, data){
   }
   lastProgress = Date.now();
   saveState(); refreshNav();
+}
+
+function showFb(el, type, text, extra){
+  if (ENH()){ ENH().showFeedback(el, type, text, extra); return; }
+  if (!el) return;
+  el.hidden = !text;
+  el.className = 'msg ' + (type || '');
+  el.textContent = text || '';
+}
+function isSolvedInLevel(p, level){
+  return !!(p && p.done && (!p.solvedLevel || p.solvedLevel === level));
 }
 
 function onInput(){
@@ -2098,13 +2118,44 @@ function helpLadder(id, part, tips){
 }
 
 function sortTask(id, part, cfg){
-  const p = P(id, part); p.locked = p.locked || []; p.checks = p.checks || 0;
+  const p = P(id, part), tObj = T(id);
+  const level = cfg.level || (ENH() ? ENH().getTaskLevel(tObj, p) : 'standard');
+  const solvedHere = isSolvedInLevel(p, level);
+  const locked = solvedHere ? (p.locked || []) : [];
+  p.locked = p.locked || []; p.checks = p.checks || 0;
   const root = h('div', {class:'sort', style:'display:flex;flex-direction:column;gap:18px'});
   const pool = h('div', {class:'pool'});
   const bucketsEl = h('div', {class:'buckets'});
-  const msg = h('p', {class:'msg', 'aria-live':'polite'});
+  const fb = h('div', {class:'task-fb', role:'status', 'aria-live':'polite', hidden:true});
+  const focusBox = level === 'einsteiger' ? h('div', {class:'sort-focus'}) : null;
   const cardEls = {}, bodies = {};
   let selected = null;
+  const cardsOrder = shuffle(cfg.cards);
+
+  function updateFocusView(){
+    if (!focusBox) return;
+    const unplaced = cardsOrder.filter(c => cardEls[c.id].parentElement === pool || cardEls[c.id].parentElement === focusBox);
+    const totalOpen = cfg.cards.filter(c => !locked.includes(c.id)).length;
+    const doneInBuckets = totalOpen - unplaced.length;
+    unplaced.forEach(c => { if (cardEls[c.id].parentElement !== pool) pool.append(cardEls[c.id]); });
+    focusBox.innerHTML = '';
+    if (!unplaced.length){
+      focusBox.hidden = true;
+      return;
+    }
+    focusBox.hidden = false;
+    const curCard = unplaced[0];
+    curCard && (cardEls[curCard.id].hidden = false);
+    focusBox.append(
+      h('span', {class:'sort-focus-meta'}, `Einsteiger-Schritt: Karte ${doneInBuckets + 1} von ${totalOpen} – wohin passt diese Karte? Klicke unten auf das passende Feld!`),
+      cardEls[curCard.id]
+    );
+    cardsOrder.forEach(c => {
+      if (c.id !== curCard.id && cardEls[c.id].parentElement === pool) cardEls[c.id].hidden = true;
+    });
+    select(curCard.id);
+  }
+
   cfg.buckets.forEach(b => {
     const body = h('div', {class:'bucket-body'});
     const be = h('div', {class:'bucket', 'data-b':b.id},
@@ -2116,238 +2167,393 @@ function sortTask(id, part, cfg){
     bodies[b.id] = body; bucketsEl.append(be);
   });
   pool.addEventListener('dragover', e => e.preventDefault());
-  pool.addEventListener('drop', e => { e.preventDefault(); const cid = e.dataTransfer.getData('text/plain'); if (cardEls[cid] && !cardEls[cid].classList.contains('locked')) pool.append(cardEls[cid]); });
-  shuffle(cfg.cards).forEach(c => {
+  pool.addEventListener('drop', e => { e.preventDefault(); const cid = e.dataTransfer.getData('text/plain'); if (cardEls[cid] && !cardEls[cid].classList.contains('locked')){ cardEls[cid].hidden = false; pool.append(cardEls[cid]); updateFocusView(); } });
+  cardsOrder.forEach(c => {
     const ce = h('button', {class:'card', type:'button', draggable:'true', 'data-c':c.id},
       c.icon ? h('span', {class:'c-icon'}, c.icon) : null, h('span', {}, c.text));
     ce.addEventListener('click', () => {
       if (ce.classList.contains('locked')) return;
-      if (ce.parentElement !== pool){ pool.append(ce); select(null); return; }
+      if (ce.parentElement !== pool && (!focusBox || ce.parentElement !== focusBox)){
+        pool.append(ce); ce.hidden = false; select(null); updateFocusView(); return;
+      }
       select(selected === c.id ? null : c.id);
     });
     ce.addEventListener('dragstart', e => { if (ce.classList.contains('locked')){ e.preventDefault(); return; } e.dataTransfer.setData('text/plain', c.id); });
     cardEls[c.id] = ce;
-    if (p.locked.includes(c.id)){ ce.classList.add('locked'); bodies[c.b].append(ce); } else pool.append(ce);
+    if (locked.includes(c.id)){ ce.classList.add('locked'); bodies[c.b].append(ce); } else pool.append(ce);
   });
   function select(cid){ selected = cid; Object.values(cardEls).forEach(e => e.classList.toggle('sel', e.dataset.c === cid)); root.classList.toggle('has-sel', !!cid); }
-  function place(cid, bid){ const ce = cardEls[cid]; if (ce.classList.contains('locked')) return; bodies[bid].append(ce); select(null); touch(id); msg.textContent = ''; }
+  function place(cid, bid){
+    const ce = cardEls[cid];
+    if (!ce || ce.classList.contains('locked')) return;
+    ce.hidden = false;
+    bodies[bid].append(ce);
+    select(null);
+    touch(id);
+    showFb(fb, '', '');
+    updateFocusView();
+  }
+  const checkBtn = h('button', {class:'btn', type:'button'}, 'Prüfen');
+  const tips = (cfg.tips || []).map(t => typeof t === 'string' ? {html:t} : t).concat([{solution:true, action(){
+    const open = cfg.cards.filter(c => !locked.includes(c.id));
+    if (!open.length) return;
+    const c = open[Math.floor(Math.random() * open.length)];
+    locked.push(c.id); if (solvedHere) p.locked = locked;
+    p.solved = (p.solved || 0) + 1;
+    const ce = cardEls[c.id]; ce.hidden = false; ce.classList.add('locked', 'pop'); bodies[c.b].append(ce);
+    showFb(fb, 'warn', 'Eine Karte wurde richtig einsortiert.');
+    updateFocusView();
+    finishIfAll();
+  }}]);
+  const ladder = helpLadder(id, part, tips);
+  const guard = ENH() ? ENH().createAntiGuessGuard(tObj, p, {
+    onOpenTip(){ const hb = ladder.el.querySelector('.btn-help'); if (hb && !hb.hidden) hb.click(); },
+    onSwitchEinsteiger: cfg.onSwitchLevel ? () => cfg.onSwitchLevel('einsteiger') : null
+  }) : null;
   function finishIfAll(){
-    if (cfg.cards.every(c => p.locked.includes(c.id))){
-      partDone(id, part, {score:p.firstScore == null ? 0 : p.firstScore, max:cfg.cards.length});
-      msg.className = 'msg good'; msg.textContent = 'Alles richtig! 🎉';
+    if (cfg.cards.every(c => locked.includes(c.id))){
+      if (guard) guard.recordSuccess();
+      p.locked = locked.slice();
+      partDone(id, part, {level, score:p.firstScore == null ? cfg.cards.length : p.firstScore, max:cfg.cards.length});
+      showFb(fb, 'good', 'Alles richtig! 🎉');
       checkBtn.hidden = true; return true;
     }
     return false;
   }
   function check(){
-    const open = cfg.cards.filter(c => !p.locked.includes(c.id));
-    const unplaced = open.filter(c => cardEls[c.id].parentElement === pool);
-    if (unplaced.length){ msg.className = 'msg warn'; msg.textContent = `Es fehlen noch ${unplaced.length} Karten.`; return; }
+    const open = cfg.cards.filter(c => !locked.includes(c.id));
+    const unplaced = open.filter(c => cardEls[c.id].parentElement === pool || (focusBox && cardEls[c.id].parentElement === focusBox));
+    if (unplaced.length){ showFb(fb, 'warn', `Es fehlen noch ${unplaced.length} Karten.`); return; }
     let right = 0, wrong = 0;
+    const isProfiFirst = level === 'profi' && p.checks === 0;
     open.forEach(c => {
       const ce = cardEls[c.id];
       const bid = ce.parentElement.parentElement.dataset.b;
-      if (bid === c.b){ right++; p.locked.push(c.id); ce.classList.add('locked', 'pop'); }
-      else { wrong++; ce.classList.add('shake'); setTimeout(() => { ce.classList.remove('shake'); pool.append(ce); }, 520); }
+      if (bid === c.b){
+        right++;
+        if (!isProfiFirst){ locked.push(c.id); ce.classList.add('locked', 'pop'); }
+      } else {
+        wrong++;
+        if (!isProfiFirst){
+          ce.classList.add('shake');
+          setTimeout(() => { ce.classList.remove('shake'); pool.append(ce); updateFocusView(); }, 520);
+        }
+      }
     });
-    p.checks++; p.wrongTotal = (p.wrongTotal || 0) + wrong; T(id).attempts++;
+    if (solvedHere || !p.done) p.locked = locked.slice();
+    p.checks++; p.wrongTotal = (p.wrongTotal || 0) + wrong; tObj.attempts++;
     if (p.firstScore == null) p.firstScore = right;
+    if (isProfiFirst && wrong === 0){
+      open.forEach(c => { locked.push(c.id); cardEls[c.id].classList.add('locked', 'pop'); });
+      p.locked = locked.slice();
+    }
     if (!finishIfAll()){
-      msg.className = 'msg bad';
-      msg.textContent = `${right} richtig, ${wrong} noch falsch. Probier es nochmal!`;
+      const gRes = guard ? guard.recordWrong(checkBtn) : {triggered:false, nudgeEl:null};
+      let msgTxt = isProfiFirst
+        ? `${right} richtig, ${wrong} falsch. Profi-Check: Finde und verschiebe die falschen Karten selbst!`
+        : `${right} richtig, ${wrong} noch falsch. Probier es nochmal!`;
+      if (gRes.triggered) msgTxt += ' (Kurze Lesepause aktiviert)';
+      showFb(fb, 'bad', msgTxt, gRes.nudgeEl);
       if (p.checks >= 2) ladder.nudge();
       saveState();
     }
   }
-  const checkBtn = h('button', {class:'btn', type:'button', onclick:check}, 'Prüfen');
-  const tips = (cfg.tips || []).map(t => typeof t === 'string' ? {html:t} : t).concat([{solution:true, action(){
-    const open = cfg.cards.filter(c => !p.locked.includes(c.id));
-    if (!open.length) return;
-    const c = open[Math.floor(Math.random() * open.length)];
-    p.locked.push(c.id); p.solved = (p.solved || 0) + 1;
-    const ce = cardEls[c.id]; ce.classList.add('locked', 'pop'); bodies[c.b].append(ce);
-    msg.className = 'msg warn'; msg.textContent = 'Eine Karte wurde richtig einsortiert.';
-    finishIfAll();
-  }}]);
-  const ladder = helpLadder(id, part, tips);
-  root.append(h('p', {class:'hint-line'}, 'Klicke auf eine Karte und dann auf das passende Feld (oder ziehe sie mit der Maus).'),
-    pool, bucketsEl, h('div', {class:'row'}, checkBtn, msg), ladder.el);
-  if (p.done){ checkBtn.hidden = true; msg.className = 'msg good'; msg.textContent = 'Alles richtig! 🎉'; }
+  checkBtn.addEventListener('click', check);
+  if (level === 'einsteiger' && cfg.tips && cfg.tips.length){
+    const firstTip = typeof cfg.tips[0] === 'string' ? cfg.tips[0] : (cfg.tips[0].html || '');
+    if (firstTip) root.append(h('div', {class:'tip', html:'<strong>Einsteiger-Hilfe: </strong>' + firstTip}));
+  }
+  root.append(h('p', {class:'hint-line'}, level === 'einsteiger'
+    ? 'Schau dir die aktive Karte an und klicke auf das passende Zielfeld.'
+    : 'Klicke auf eine Karte und dann auf das passende Feld (oder ziehe sie mit der Maus).'),
+    focusBox, focusBox ? null : pool, bucketsEl, h('div', {class:'row'}, checkBtn), fb, ladder.el);
+  if (focusBox) updateFocusView();
+  if (solvedHere){ checkBtn.hidden = true; if (focusBox) focusBox.hidden = true; showFb(fb, 'good', 'Alles richtig! 🎉'); }
   return root;
 }
 
 function gapTask(id, part, cfg){
-  const p = P(id, part); p.locked = p.locked || {}; p.checks = p.checks || 0;
+  const p = P(id, part), tObj = T(id);
+  const level = cfg.level || (ENH() ? ENH().getTaskLevel(tObj, p) : 'standard');
+  const solvedHere = isSolvedInLevel(p, level);
+  const locked = solvedHere ? Object.assign({}, p.locked || {}) : {};
+  p.locked = p.locked || {}; p.checks = p.checks || 0;
   const doneMsg = cfg.doneMsg || 'Alles richtig! 🎉';
   const answers = cfg.segments.filter(s => typeof s === 'object').map(s => s.gap);
   const cur = {}; let sel = null;
   const textEl = h('div', {class:'gaptext'});
   const bank = h('div', {class:'bank'});
-  const msg = h('p', {class:'msg', 'aria-live':'polite'});
+  const fb = h('div', {class:'task-fb', role:'status', 'aria-live':'polite', hidden:true});
   const gapEls = [], wordEls = {};
+  const isProfi = level === 'profi';
+
   let gi = 0;
   cfg.segments.forEach(s => {
     if (s === '\n'){ textEl.append(h('br')); return; }
     if (typeof s === 'string'){ textEl.append(s); return; }
     const idx = gi++;
-    const g = h('button', {class:'gap', type:'button'});
-    g.addEventListener('click', () => {
-      if (p.locked[idx]) return;
-      if (cur[idx]){ wordEls[cur[idx]].disabled = false; delete cur[idx]; sel = idx; }
-      else sel = (sel === idx ? null : idx);
-      render(); touch(id);
-    });
-    gapEls.push(g); textEl.append(g);
+    if (isProfi){
+      const inp = h('input', {type:'text', class:'gap-input', placeholder:'Begriff …', 'aria-label':`Lücke ${idx + 1}`, autocomplete:'off'});
+      if (locked[idx]){ inp.value = locked[idx]; inp.disabled = true; inp.classList.add('locked'); }
+      inp.addEventListener('input', () => { touch(id); showFb(fb, '', ''); });
+      gapEls.push(inp); textEl.append(inp);
+    } else {
+      const g = h('button', {class:'gap', type:'button'});
+      g.addEventListener('click', () => {
+        if (locked[idx]) return;
+        if (cur[idx]){ wordEls[cur[idx]].disabled = false; delete cur[idx]; sel = idx; }
+        else sel = (sel === idx ? null : idx);
+        render(); touch(id);
+      });
+      gapEls.push(g); textEl.append(g);
+    }
   });
-  shuffle(cfg.bank).forEach(w => {
-    const b = h('button', {class:'word', type:'button'}, w);
-    b.addEventListener('click', () => {
-      let target = sel;
-      if (target == null || p.locked[target] || cur[target]) target = gapEls.findIndex((_, i) => !p.locked[i] && !cur[i]);
-      if (target < 0) return;
-      cur[target] = w; b.disabled = true; sel = null; render(); touch(id); msg.textContent = '';
+
+  if (!isProfi){
+    const bankWords = level === 'einsteiger'
+      ? shuffle(answers.slice())
+      : shuffle(cfg.bank);
+    bankWords.forEach(w => {
+      const b = h('button', {class:'word', type:'button'}, w);
+      b.addEventListener('click', () => {
+        let target = sel;
+        if (target == null || locked[target] || cur[target]) target = gapEls.findIndex((_, i) => !locked[i] && !cur[i]);
+        if (target < 0) return;
+        cur[target] = w; b.disabled = true; sel = null; render(); touch(id); showFb(fb, '', '');
+      });
+      wordEls[w] = b; bank.append(b);
     });
-    wordEls[w] = b; bank.append(b);
-  });
-  Object.values(p.locked).forEach(w => { if (wordEls[w]) wordEls[w].disabled = true; });
+    Object.values(locked).forEach(w => { if (wordEls[w]) wordEls[w].disabled = true; });
+  }
+
   function render(){
+    if (isProfi) return;
     gapEls.forEach((g, i) => {
-      const w = p.locked[i] || cur[i];
-      g.textContent = w || '…………';
-      g.classList.toggle('locked', !!p.locked[i]);
+      const w = locked[i] || cur[i];
+      const hintTxt = level === 'einsteiger' ? (answers[i].slice(0, 1) + '……') : '…………';
+      g.textContent = w || hintTxt;
+      g.classList.toggle('locked', !!locked[i]);
       g.classList.toggle('sel', sel === i);
     });
   }
+  const checkBtn = h('button', {class:'btn', type:'button'}, 'Prüfen');
+  const tips = (cfg.tips || []).map(t => typeof t === 'string' ? {html:t} : t).concat([{solution:true, action(){
+    const open = answers.map((_, i) => i).filter(i => !locked[i]);
+    if (!open.length) return;
+    const i = open[Math.floor(Math.random() * open.length)];
+    if (isProfi){
+      gapEls[i].value = answers[i]; gapEls[i].disabled = true; gapEls[i].classList.add('locked');
+    } else {
+      if (cur[i]){ wordEls[cur[i]].disabled = false; delete cur[i]; }
+      for (const k of Object.keys(cur)) if (cur[k] === answers[i]) delete cur[k];
+      if (wordEls[answers[i]]) wordEls[answers[i]].disabled = true;
+    }
+    locked[i] = answers[i]; if (solvedHere || !p.done) p.locked = Object.assign({}, locked);
+    p.solved = (p.solved || 0) + 1;
+    render(); showFb(fb, 'warn', 'Eine Lücke wurde ausgefüllt.'); finishIfAll();
+  }}]);
+  const ladder = helpLadder(id, part, tips);
+  const guard = ENH() ? ENH().createAntiGuessGuard(tObj, p, {
+    onOpenTip(){ const hb = ladder.el.querySelector('.btn-help'); if (hb && !hb.hidden) hb.click(); },
+    onSwitchEinsteiger: cfg.onSwitchLevel ? () => cfg.onSwitchLevel('einsteiger') : null
+  }) : null;
   function finishIfAll(){
-    if (answers.every((_, i) => p.locked[i])){
-      partDone(id, part, {score:p.firstScore == null ? 0 : p.firstScore, max:answers.length});
-      msg.className = 'msg good'; msg.textContent = doneMsg;
+    if (answers.every((_, i) => locked[i])){
+      if (guard) guard.recordSuccess();
+      p.locked = Object.assign({}, locked);
+      partDone(id, part, {level, score:p.firstScore == null ? answers.length : p.firstScore, max:answers.length});
+      showFb(fb, 'good', doneMsg);
       checkBtn.hidden = true; return true;
     }
     return false;
   }
   function check(){
-    const open = answers.map((_, i) => i).filter(i => !p.locked[i]);
+    const open = answers.map((_, i) => i).filter(i => !locked[i]);
+    if (isProfi){
+      const empty = open.filter(i => !gapEls[i].value.trim());
+      if (empty.length){ showFb(fb, 'warn', `Es fehlen noch ${empty.length} Lücken.`); return; }
+      let right = 0, wrong = 0;
+      open.forEach(i => {
+        if (gapEls[i].value.trim().toLowerCase() === answers[i].toLowerCase()){
+          right++; locked[i] = answers[i]; gapEls[i].value = answers[i]; gapEls[i].disabled = true; gapEls[i].classList.add('locked');
+        } else {
+          wrong++; gapEls[i].classList.add('shake'); setTimeout(() => gapEls[i].classList.remove('shake'), 500);
+        }
+      });
+      p.checks++; p.wrongTotal = (p.wrongTotal || 0) + wrong; tObj.attempts++;
+      if (p.firstScore == null) p.firstScore = right;
+      if (!finishIfAll()){
+        const gRes = guard ? guard.recordWrong(checkBtn) : {triggered:false, nudgeEl:null};
+        showFb(fb, 'bad', `${right} richtig, ${wrong} falsch. Überprüfe die Schreibung!` + (gRes.triggered ? ' (Kurze Lesepause aktiviert)' : ''), gRes.nudgeEl);
+        if (p.checks >= 2) ladder.nudge();
+        saveState();
+      }
+      return;
+    }
     const empty = open.filter(i => !cur[i]);
-    if (empty.length){ msg.className = 'msg warn'; msg.textContent = `Es fehlen noch ${empty.length} Lücken.`; return; }
+    if (empty.length){ showFb(fb, 'warn', `Es fehlen noch ${empty.length} Lücken.`); return; }
     let right = 0, wrong = 0;
     open.forEach(i => {
-      if (cur[i] === answers[i]){ right++; p.locked[i] = cur[i]; delete cur[i]; }
-      else { wrong++; wordEls[cur[i]].disabled = false; delete cur[i]; gapEls[i].classList.add('shake'); setTimeout(() => gapEls[i].classList.remove('shake'), 500); }
+      if (cur[i] === answers[i]){ right++; locked[i] = cur[i]; delete cur[i]; }
+      else { wrong++; if (wordEls[cur[i]]) wordEls[cur[i]].disabled = false; delete cur[i]; gapEls[i].classList.add('shake'); setTimeout(() => gapEls[i].classList.remove('shake'), 500); }
     });
-    p.checks++; p.wrongTotal = (p.wrongTotal || 0) + wrong; T(id).attempts++;
+    if (solvedHere || !p.done) p.locked = Object.assign({}, locked);
+    p.checks++; p.wrongTotal = (p.wrongTotal || 0) + wrong; tObj.attempts++;
     if (p.firstScore == null) p.firstScore = right;
     render();
     if (!finishIfAll()){
-      msg.className = 'msg bad'; msg.textContent = `${right} richtig, ${wrong} falsch. Versuch es nochmal!`;
+      const gRes = guard ? guard.recordWrong(checkBtn) : {triggered:false, nudgeEl:null};
+      showFb(fb, 'bad', `${right} richtig, ${wrong} falsch. Versuch es nochmal!` + (gRes.triggered ? ' (Kurze Lesepause aktiviert)' : ''), gRes.nudgeEl);
       if (p.checks >= 2) ladder.nudge();
       saveState();
     }
   }
-  const checkBtn = h('button', {class:'btn', type:'button', onclick:check}, 'Prüfen');
-  const tips = (cfg.tips || []).map(t => typeof t === 'string' ? {html:t} : t).concat([{solution:true, action(){
-    const open = answers.map((_, i) => i).filter(i => !p.locked[i]);
-    if (!open.length) return;
-    const i = open[Math.floor(Math.random() * open.length)];
-    if (cur[i]){ wordEls[cur[i]].disabled = false; delete cur[i]; }
-    for (const k of Object.keys(cur)) if (cur[k] === answers[i]) delete cur[k];
-    p.locked[i] = answers[i]; wordEls[answers[i]].disabled = true; p.solved = (p.solved || 0) + 1;
-    render(); finishIfAll();
-  }}]);
-  const ladder = helpLadder(id, part, tips);
+  checkBtn.addEventListener('click', check);
   render();
-  if (p.done){ checkBtn.hidden = true; msg.className = 'msg good'; msg.textContent = doneMsg; }
+  if (solvedHere){ checkBtn.hidden = true; showFb(fb, 'good', doneMsg); }
   return h('div', {style:'display:flex;flex-direction:column;gap:18px'},
-    h('p', {class:'hint-line'}, 'Klicke auf ein Wort unten. Es springt in die nächste freie Lücke.'),
-    textEl, bank, h('div', {class:'row'}, checkBtn, msg), ladder.el);
+    h('p', {class:'hint-line'}, isProfi
+      ? 'Profi-Modus: Tippe die passenden Fachbegriffe selbst in die Lücken ein.'
+      : level === 'einsteiger'
+        ? 'Einsteiger-Modus: Alle Wörter in der Bank gehören in die Lücken – der Anfangsbuchstabe hilft dir!'
+        : 'Klicke auf ein Wort unten. Es springt in die nächste freie Lücke.'),
+    textEl, isProfi ? null : bank, h('div', {class:'row'}, checkBtn), fb, ladder.el);
 }
 
 function mcTask(id, part, cfg){
-  const p = P(id, part); p.wrong = p.wrong || [];
-  const fb = h('p', {class:'msg', 'aria-live':'polite'});
+  const p = P(id, part), tObj = T(id);
+  const level = cfg.level || (ENH() ? ENH().getTaskLevel(tObj, p) : 'standard');
+  const solvedHere = isSolvedInLevel(p, level);
+  p.wrong = p.wrong || [];
+  const fb = h('div', {class:'task-fb', role:'status', 'aria-live':'polite', hidden:true});
   const box = h('div', {class:'mc'});
   if (cfg.q) box.append(h('p', {style:'font-weight:600;font-size:18px'}, cfg.q));
   const keys = 'ABCDEF';
-  cfg.options.forEach((o, i) => {
-    const b = h('button', {class:'opt', type:'button'}, h('span', {class:'k'}, keys[i]), h('span', {}, o));
-    if (p.done){ b.disabled = true; if (i === cfg.correct) b.classList.add('good'); }
+  let entries = cfg.options.map((o, i) => ({o, i}));
+  if (level === 'einsteiger' && entries.length >= 3){
+    const firstWrong = entries.findIndex(x => x.i !== cfg.correct);
+    if (firstWrong >= 0) entries.splice(firstWrong, 1);
+  } else if (level === 'profi'){
+    entries = shuffle(entries);
+  }
+  const optBtns = [];
+  const guard = ENH() ? ENH().createAntiGuessGuard(tObj, p, {
+    onSwitchEinsteiger: cfg.onSwitchLevel ? () => cfg.onSwitchLevel('einsteiger') : null
+  }) : null;
+  entries.forEach((entry, visIdx) => {
+    const o = entry.o, i = entry.i;
+    const b = h('button', {class:'opt', type:'button'}, h('span', {class:'k'}, keys[visIdx]), h('span', {}, o));
+    if (solvedHere){ b.disabled = true; if (i === cfg.correct) b.classList.add('good'); }
     else if (p.wrong.includes(i)){ b.disabled = true; b.classList.add('bad'); }
+    optBtns.push(b);
     b.addEventListener('click', () => {
-      if (p.done) return;
-      touch(id); T(id).attempts++;
+      if (isSolvedInLevel(p, level)) return;
+      touch(id); tObj.attempts++;
       if (p.firstChoice == null) p.firstChoice = o;
       if (i === cfg.correct){
+        if (guard) guard.recordSuccess();
         b.classList.add('good');
         box.querySelectorAll('.opt').forEach(x => x.disabled = true);
-        fb.className = 'msg good'; fb.textContent = cfg.good || 'Richtig! 🎉';
-        partDone(id, part, {score:p.wrong.length === 0 ? 1 : 0, max:1, answer:o});
+        showFb(fb, 'good', cfg.good || 'Richtig! 🎉');
+        partDone(id, part, {level, score:p.wrong.length === 0 ? 1 : 0, max:1, answer:o});
       } else {
-        p.wrong.push(i); b.classList.add('bad'); b.disabled = true;
-        fb.className = 'msg bad'; fb.textContent = (cfg.bad && cfg.bad[i]) || 'Nicht ganz. Lies noch einmal genau.';
+        if (!p.wrong.includes(i)) p.wrong.push(i);
+        b.classList.add('bad'); b.disabled = true;
+        const gRes = guard ? guard.recordWrong(optBtns, 2200) : {triggered:false, nudgeEl:null};
+        const msgTxt = ((cfg.bad && cfg.bad[i]) || 'Nicht ganz. Lies noch einmal genau.') + (gRes.triggered ? ' (Kurze Lesepause)' : '');
+        showFb(fb, 'bad', msgTxt, gRes.nudgeEl);
         saveState();
       }
     });
     box.append(b);
   });
-  if (p.done){ fb.className = 'msg good'; fb.textContent = cfg.good || 'Richtig! 🎉'; }
+  if (solvedHere){ showFb(fb, 'good', cfg.good || 'Richtig! 🎉'); }
   box.append(fb);
   return box;
 }
 
 function checkList(id, part, cfg){
-  const p = P(id, part); p.checks = p.checks || 0;
+  const p = P(id, part), tObj = T(id);
+  const level = cfg.level || (ENH() ? ENH().getTaskLevel(tObj, p) : 'standard');
+  const solvedHere = isSolvedInLevel(p, level);
+  p.checks = p.checks || 0;
   const OPTS = cfg.opts, need = OPTS.filter(o => o.ok).length;
-  const sel = new Set(p.selected || []);
+  const anchorIdx = level === 'einsteiger' ? OPTS.findIndex(o => o.ok) : -1;
+  const sel = new Set(solvedHere ? OPTS.map((o, i) => o.ok ? i : -1).filter(i => i >= 0) : (p.selected || []));
+  if (anchorIdx >= 0) sel.add(anchorIdx);
   const list = h('div', {class:'checklist'});
-  const msg = h('p', {class:'msg', 'aria-live':'polite'});
+  const fb = h('div', {class:'task-fb', role:'status', 'aria-live':'polite', hidden:true});
   const labels = [];
   OPTS.forEach((o, i) => {
     const cid = `${id}-${part}-${i}`;
-    const cb = h('input', {type:'checkbox', id:cid}); cb.checked = sel.has(i); cb.disabled = !!p.done;
+    const isAnchor = i === anchorIdx;
+    const cb = h('input', {type:'checkbox', id:cid}); cb.checked = sel.has(i); cb.disabled = solvedHere || isAnchor;
     cb.addEventListener('change', () => { cb.checked ? sel.add(i) : sel.delete(i); labels[i].classList.remove('good', 'bad'); touch(id); });
-    const lab = h('label', {class:'check', for:cid}, cb, h('span', {}, o.t));
-    if (p.done && o.ok) lab.classList.add('good');
+    const lab = h('label', {class:'check' + (isAnchor ? ' good' : ''), for:cid}, cb, h('span', {}, o.t + (isAnchor ? ' ✓ (Einsteiger-Anker)' : '')));
+    if (solvedHere && o.ok) lab.classList.add('good');
     labels.push(lab); list.append(lab);
   });
   const btn = h('button', {class:'btn', type:'button'}, 'Prüfen');
+  const tips = (cfg.tips || []).map(t => typeof t === 'string' ? {html:t} : t).concat([{solution:true, action(){
+    const miss = OPTS.map((o, i) => i).filter(i => OPTS[i].ok && !sel.has(i));
+    if (!miss.length){ showFb(fb, 'warn', 'Entferne die falschen Kreuze.'); return; }
+    const i = miss[0]; sel.add(i); $('#' + `${id}-${part}-${i}`).checked = true; labels[i].classList.add('good');
+    showFb(fb, 'warn', 'Eine richtige Antwort wurde angekreuzt.');
+  }}]);
+  const ladder = helpLadder(id, part, tips);
+  const guard = ENH() ? ENH().createAntiGuessGuard(tObj, p, {
+    onOpenTip(){ const hb = ladder.el.querySelector('.btn-help'); if (hb && !hb.hidden) hb.click(); },
+    onSwitchEinsteiger: cfg.onSwitchLevel ? () => cfg.onSwitchLevel('einsteiger') : null
+  }) : null;
   btn.addEventListener('click', () => {
-    if (!sel.size){ msg.className = 'msg warn'; msg.textContent = 'Kreuze zuerst etwas an.'; return; }
+    if (!sel.size){ showFb(fb, 'warn', 'Kreuze zuerst etwas an.'); return; }
     let right = 0, wrong = 0;
+    const isProfiFirst = level === 'profi' && p.checks === 0;
     OPTS.forEach((o, i) => {
-      labels[i].classList.remove('good', 'bad');
-      if (sel.has(i)){ if (o.ok){ right++; labels[i].classList.add('good'); } else { wrong++; labels[i].classList.add('bad'); } }
+      if (i !== anchorIdx) labels[i].classList.remove('good', 'bad');
+      if (sel.has(i)){
+        if (o.ok){ right++; if (!isProfiFirst) labels[i].classList.add('good'); }
+        else { wrong++; if (!isProfiFirst) labels[i].classList.add('bad'); }
+      }
     });
-    p.checks++; T(id).attempts++;
+    p.checks++; tObj.attempts++;
     if (p.firstScore == null) p.firstScore = Math.max(0, right - wrong);
     p.selected = [...sel];
     if (right === need && wrong === 0){
-      partDone(id, part, {score:p.firstScore, max:need, answer:[...sel].map(i => OPTS[i].t)});
-      msg.className = 'msg good'; msg.textContent = cfg.doneMsg || 'Alles richtig! 🎉';
+      if (guard) guard.recordSuccess();
+      OPTS.forEach((o, i) => { if (o.ok) labels[i].classList.add('good'); });
+      partDone(id, part, {level, score:p.firstScore, max:need, answer:[...sel].map(i => OPTS[i].t)});
+      showFb(fb, 'good', cfg.doneMsg || 'Alles richtig! 🎉');
       btn.hidden = true; list.querySelectorAll('input').forEach(x => x.disabled = true);
     } else {
-      msg.className = 'msg bad';
-      msg.textContent = (wrong ? `${wrong} Kreuz passt nicht (rot). ` : 'Gut! ') + (right < need ? `Es fehlen noch ${need - right} richtige.` : '');
+      const gRes = guard ? guard.recordWrong(btn) : {triggered:false, nudgeEl:null};
+      let msgTxt = isProfiFirst
+        ? `Profi-Check: ${right} von ${need} richtig, ${wrong} falsch. Überprüfe deine Auswahl selbst!`
+        : (wrong ? `${wrong} Kreuz passt nicht (rot). ` : 'Gut! ') + (right < need ? `Es fehlen noch ${need - right} richtige.` : '');
+      if (gRes.triggered) msgTxt += ' (Kurze Lesepause aktiviert)';
+      showFb(fb, 'bad', msgTxt, gRes.nudgeEl);
       if (p.checks >= 2) ladder.nudge();
       saveState();
     }
   });
-  const tips = (cfg.tips || []).map(t => typeof t === 'string' ? {html:t} : t).concat([{solution:true, action(){
-    const miss = OPTS.map((o, i) => i).filter(i => OPTS[i].ok && !sel.has(i));
-    if (!miss.length){ msg.className = 'msg warn'; msg.textContent = 'Entferne die roten Kreuze.'; return; }
-    const i = miss[0]; sel.add(i); $('#' + `${id}-${part}-${i}`).checked = true; labels[i].classList.add('good');
-    msg.className = 'msg warn'; msg.textContent = 'Eine richtige Antwort wurde angekreuzt.';
-  }}]);
-  const ladder = helpLadder(id, part, tips);
-  if (p.done){ btn.hidden = true; msg.className = 'msg good'; msg.textContent = cfg.doneMsg || 'Alles richtig! 🎉'; }
-  return h('div', {style:'display:flex;flex-direction:column;gap:18px'}, list, h('div', {class:'row'}, btn, msg), ladder.el);
+  if (solvedHere){ btn.hidden = true; showFb(fb, 'good', cfg.doneMsg || 'Alles richtig! 🎉'); }
+  const hint = level === 'einsteiger'
+    ? h('p', {class:'hint-line'}, `Einsteiger-Hilfe: Es sind insgesamt genau ${need} Aussagen richtig (eine ist schon markiert).`)
+    : null;
+  return h('div', {style:'display:flex;flex-direction:column;gap:18px'}, hint, list, h('div', {class:'row'}, btn), fb, ladder.el);
 }
 
 function textTask(id, part, cfg){
+  if (ENH()){
+    return ENH().renderTextTaskDiff(id, part, LESSON.id, cfg, {
+      h, P, T, touch, partDone, saveState, saveSoon, countWords, shuffle, iso, helpLadder
+    });
+  }
   const p = P(id, part);
   const ta = h('textarea', {id:`ta-${id}-${part}`, rows:cfg.rows || 4, placeholder:cfg.placeholder || 'Schreibe hier …', spellcheck:'true'});
   ta.value = p.text != null ? p.text : (p.draft || '');
   const cnt = h('span', {class:'count'});
-  const msg = h('span', {class:'msg', 'aria-live':'polite'});
+  const fb = h('div', {class:'task-fb', role:'status', 'aria-live':'polite', hidden:true});
   const saveBtn = h('button', {class:'btn', type:'button'}, 'Antwort speichern');
   function upd(){
     const w = countWords(ta.value);
@@ -2355,37 +2561,21 @@ function textTask(id, part, cfg){
     cnt.classList.toggle('ok', w >= cfg.min);
     saveBtn.disabled = w < cfg.min;
   }
-  let draftT = null;
-  ta.addEventListener('input', () => {
-    touch(id); upd();
-    clearTimeout(draftT); draftT = setTimeout(() => { p.draft = ta.value; saveState(); }, 700);
-    if (p.done && ta.value.trim() !== p.text){ msg.className = 'msg warn'; msg.textContent = 'Bitte noch einmal speichern.'; }
-  });
+  ta.addEventListener('input', () => { touch(id); upd(); });
   saveBtn.addEventListener('click', () => {
     const txt = ta.value.trim();
-    clearTimeout(draftT);
     partDone(id, part, {text:txt, words:countWords(txt), saves:(p.saves || 0) + 1, savedAt:iso()});
-    delete p.draft;
-    msg.className = 'msg good'; msg.textContent = 'Gespeichert ✓';
+    showFb(fb, 'good', 'Gespeichert ✓');
   });
-  function insert(s){
-    const pre = ta.value && !/\s$/.test(ta.value) ? ' ' : '';
-    ta.value += pre + s + ' '; ta.focus();
-    p.startersUsed = (p.startersUsed || 0) + 1; touch(id); upd(); saveSoon();
-  }
-  const tips = [];
-  if (cfg.starters) tips.push({html:'Klicke auf einen Satzanfang:', node:() => h('div', {class:'chips'}, cfg.starters.map(s => h('button', {class:'chip', type:'button', onclick:() => insert(s)}, s)))});
-  (cfg.tips || []).forEach(t => tips.push(typeof t === 'string' ? {html:t} : t));
-  const ladder = tips.length ? helpLadder(id, part, tips) : null;
   upd();
-  if (p.done && p.text != null){ msg.className = 'msg good'; msg.textContent = 'Gespeichert ✓'; }
-  return h('div', {class:'text-task'}, ta, h('div', {class:'row'}, saveBtn, cnt, msg), ladder ? ladder.el : null);
+  if (p.done && p.text != null) showFb(fb, 'good', 'Gespeichert ✓');
+  return h('div', {class:'text-task'}, ta, h('div', {class:'row'}, saveBtn, cnt), fb);
 }
 
 function rateTask(id, part, cfg){
   const p = P(id, part); p.answers = p.answers || {};
   const grid = h('div', {class:'rate'});
-  const msg = h('p', {class:'msg good', 'aria-live':'polite'});
+  const fb = h('div', {class:'task-fb', role:'status', 'aria-live':'polite', hidden:true});
   const LV = [['😀', 'Kann ich gut'], ['🙂', 'Geht so'], ['😕', 'Noch unsicher']];
   cfg.items.forEach(it => {
     const opts = h('div', {class:'opts'});
@@ -2394,32 +2584,39 @@ function rateTask(id, part, cfg){
       b.addEventListener('click', () => {
         p.answers[it.k] = l[1]; touch(id);
         opts.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true');
-        if (cfg.items.every(x => p.answers[x.k])){ partDone(id, part, {answers:Object.assign({}, p.answers)}); msg.textContent = 'Danke! ✓'; } else saveSoon();
+        if (cfg.items.every(x => p.answers[x.k])){ partDone(id, part, {answers:Object.assign({}, p.answers)}); showFb(fb, 'good', 'Danke! ✓'); } else saveSoon();
       });
       opts.append(b);
     });
     grid.append(h('div', {class:'rate-row'}, h('span', {style:'font-weight:500'}, it.label), opts));
   });
-  if (p.done) msg.textContent = 'Danke! ✓';
-  return h('div', {style:'display:flex;flex-direction:column;gap:14px'}, grid, msg);
+  if (p.done) showFb(fb, 'good', 'Danke! ✓');
+  return h('div', {style:'display:flex;flex-direction:column;gap:14px'}, grid, fb);
 }
 
 function stepsTask(id, part, cfg){
-  const p = P(id, part);
+  const p = P(id, part), tObj = T(id);
+  const level = cfg.level || (ENH() ? ENH().getTaskLevel(tObj, p) : 'standard');
+  const solvedHere = isSolvedInLevel(p, level);
   const root = h('div', {class:'sim-wrap'});
-  let sim, steps, done, cur, sol, wrong, finished, metaEl, listEl, msgEl, ladderEl;
+  let sim, steps, done, cur, sol, wrong, finished, metaEl, listEl, fbEl, ladderEl, guard;
   const firstUndone = () => steps.findIndex((_, k) => !done.has(k));
-  const setMsg = (t, cls) => { msgEl.className = 'msg ' + (cls || ''); msgEl.textContent = t || ''; };
+  const setMsg = (t, cls, extra) => showFb(fbEl, cls || '', t || '', extra);
   function build(){
     sim = cfg.make(); steps = cfg.steps(sim);
-    done = new Set(); sol = new Set(); cur = 0; wrong = 0; finished = !!p.done;
+    done = new Set(); sol = new Set(); cur = 0; wrong = 0; finished = solvedHere;
     if (finished) steps.forEach((_, k) => done.add(k));
     root.innerHTML = '';
     metaEl = h('div', {class:'meta'}); listEl = h('ol', {class:'sl'});
-    msgEl = h('p', {class:'msg', 'aria-live':'polite'}); ladderEl = h('div', {});
-    const box = h('div', {class:'steps-box'}, metaEl, listEl, msgEl, ladderEl,
-      h('div', {class:'row'}, h('button', {class:'btn small ghost', type:'button', onclick:() => build()}, '↺ Neu starten')));
-    root.append(box, sim.el);
+    fbEl = h('div', {class:'task-fb', role:'status', 'aria-live':'polite', hidden:true});
+    ladderEl = h('div', {});
+    guard = ENH() ? ENH().createAntiGuessGuard(tObj, p, {
+      onOpenTip(){ const hb = ladderEl.querySelector('.btn-help'); if (hb && !hb.hidden) hb.click(); },
+      onSwitchEinsteiger: cfg.onSwitchLevel ? () => cfg.onSwitchLevel('einsteiger') : null
+    }) : null;
+    const box = h('div', {class:'steps-box'}, metaEl, listEl);
+    const controls = h('div', {class:'row'}, h('button', {class:'btn small ghost', type:'button', onclick:() => build()}, '↺ Neu starten'));
+    root.append(box, sim.el, fbEl, controls, ladderEl);
     sim.setEmit(onEvent);
     if (finished) setMsg('Schon geschafft! Du darfst gern noch weiter üben.', 'good');
     drawSteps();
@@ -2435,10 +2632,14 @@ function stepsTask(id, part, cfg){
       if (done.has(k)) listEl.append(h('li', {class:'done'}, h('span', {class:'n'}, '✓'), h('span', {class:'t'}, s.short)));
       else if (k === cur) listEl.append(h('li', {class:'active'}, h('span', {class:'n'}, k + 1), h('span', {class:'t', html:s.text})));
     });
-    if (!finished && cur < n - 1) listEl.append(h('li', {class:'later'}, `Danach noch ${n - cur - 1} ${n - cur - 1 === 1 ? 'Schritt' : 'Schritte'}.`));
+    if (!finished && level !== 'profi' && cur < n - 1) listEl.append(h('li', {class:'later'}, `Danach noch ${n - cur - 1} ${n - cur - 1 === 1 ? 'Schritt' : 'Schritte'}.`));
     ladderEl.innerHTML = '';
     if (!finished && done.size < n){
       const k = firstUndone(), s = steps[k];
+      if (level === 'einsteiger'){
+        if (s.tips && s.tips.length) listEl.append(h('li', {class:'later', html:'<b>Einsteiger-Tipp:</b> ' + s.tips[0]}));
+        if (s.hl) try { sim.hl(s.hl(sim)); } catch(e){}
+      }
       const tips = (s.tips || []).map(t => ({html:t}));
       if (s.hl) tips.push({html:'', node:() => { sim.hl(s.hl(sim)); return h('span', {}, 'Die richtige Stelle blinkt gelb. 🟡'); }});
       if (s.solve) tips.push({solution:true, action(){ sol.add(k); s.solve(sim); }});
@@ -2452,16 +2653,23 @@ function stepsTask(id, part, cfg){
   }
   function finish(){
     finished = true;
-    partDone(id, part, {score:Math.max(0, steps.length - sol.size), max:steps.length, wrong, lösungshilfen:sol.size});
+    if (guard) guard.recordSuccess();
+    partDone(id, part, {level, score:Math.max(0, steps.length - sol.size), max:steps.length, wrong, lösungshilfen:sol.size});
     setMsg('Geschafft! 🎉', 'good'); drawSteps();
   }
   function onEvent(ev){
     if (finished) return;
     touch(id);
     const r = steps[cur].test(ev, sim);
-    if (r === true){ setMsg('Richtig! ✓', 'good'); completeStep(cur); }
-    else if (typeof r === 'string'){
-      wrong++; p.wrong = wrong; setMsg(r, 'warn'); T(id).attempts++; saveSoon();
+    if (r === true){
+      if (guard) guard.recordSuccess();
+      setMsg('Richtig! ✓', 'good');
+      completeStep(cur);
+    } else if (typeof r === 'string'){
+      wrong++; p.wrong = wrong; tObj.attempts++;
+      const gRes = guard ? guard.recordWrong(null, 2000) : {triggered:false, nudgeEl:null};
+      setMsg(r + (gRes.triggered ? ' (Lies kurz den Schritt-Tipp!)' : ''), 'warn', gRes.nudgeEl);
+      saveSoon();
       if (wrong % 3 === 0) ladders.forEach(l => l.nudge());
     }
   }
@@ -2495,6 +2703,11 @@ function summary(st){
   return {done, total:PFLICHT.length, pct:Math.round(done / PFLICHT.length * 100), zusDone:zus.filter(k => tasks[k] && tasks[k].status === 'erledigt').length, zusTotal:zus.length};
 }
 function calcStars(st){
+  if (RAT()){
+    const list = Object.keys(TASKS).map(k => Object.assign({id:k}, TASKS[k]));
+    const r = RAT().calcStationRating(st, list);
+    return Object.assign(r, {count:r.stars});
+  }
   const s = summary(st), tasks = st.tasks || {};
   let aP = 0, aM = 0;
   PFLICHT.forEach(k => {
@@ -2508,7 +2721,9 @@ function calcStars(st){
   const star1 = s.done === s.total;
   const star2 = star1 && pctAuto >= 80;
   const star3 = s.zusDone > 0;
-  return {star1, star2, star3, count:(star1?1:0)+(star2?1:0)+(star3?1:0), pctAuto};
+  const legacyCount = (star1 ? 1 : 0) + (star2 ? 1 : 0) + (star3 ? 1 : 0);
+  const stars5 = legacyCount === 0 ? 0 : (legacyCount === 3 && pctAuto >= 90 ? 5 : legacyCount + 2);
+  return {star1, star2, star3, stars:stars5, maxStars:5, count:stars5, note:stars5 ? Math.max(1, 6 - stars5) : null, gradeLabel:'', qualityPct:pctAuto, pctAuto, levels:{einsteiger:0,standard:s.done,profi:0}, guessCount:0, solutionCount:0, hintsCount:0};
 }
 function shortTaskName(t){
   return String((t && t.title) || 'Aufgabe').replace(/^Aufgabe\s+[0-9a-zA-Z&\s]+:\s*/i, '').replace(/^Zusatz\s*⭐?\s*/i, '').trim();
@@ -2560,21 +2775,25 @@ function buildExport(st){
     let score = 0, max = 0;
     Object.values(t.parts || {}).forEach(p => { if (p.max){ score += p.score || 0; max += p.max; } });
     return {id:k, titel:def.title, art:def.type, station:def.station, aufgabenstellung:def.prompt, status:t.status,
+      niveau:t.level || 'standard',
       punkte:max ? score : null, punkte_max:max || null, versuche:t.attempts || 0, tipps_geoeffnet:t.hints || 0,
-      loesungshilfe_genutzt:t.solutionCount || 0, begonnen:t.firstAt || null, erledigt:t.doneAt || null,
+      loesungshilfe_genutzt:t.solutionCount || 0, rate_ereignisse:t.guessCount || 0,
+      begonnen:t.firstAt || null, erledigt:t.doneAt || null,
       niveau_automatisch:niveau(def, t), teile:t.parts || {}};
   });
-  const s = summary(st);
+  const s = summary(st), stStars = calcStars(st);
   let aP = 0, aM = 0;
   tasks.filter(t => t.art === 'pflicht').forEach(t => { if (TASKS[t.id].max){ aM += TASKS[t.id].max; aP += t.punkte || 0; } });
   const payload = {
-    format:'ki-lernpfad-ergebnis', version:2, lerneinheit_id:LESSON.id, lerneinheit:LESSON.titel,
+    format:'ki-lernpfad-ergebnis', version:3, starScale:5, lerneinheit_id:LESSON.id, lerneinheit:LESSON.titel,
     schueler:st.student, gestartet:st.startedAt, gespeichert:iso(), fruehere_speicherungen:st.exports || [],
     zusammenfassung:{
       pflicht_erledigt:s.done, pflicht_gesamt:s.total, pflicht_prozent:s.pct,
       zusatz_erledigt:s.zusDone, zusatz_gesamt:s.zusTotal,
       punkte_automatisch:aP, punkte_automatisch_max:aM, punkte_prozent:aM ? Math.min(100, Math.round(aP / aM * 100)) : 0,
-      sterne_gesamt:calcStars(st).count
+      qualitaet_prozent:stStars.qualityPct,
+      sterne_gesamt:stStars.stars, sterne_max:5, note:stStars.note,
+      niveaus:stStars.levels, rate_warnungen:stStars.guessCount, loesungshilfen:stStars.solutionCount
     },
     aufgaben:tasks
   };
@@ -2601,10 +2820,8 @@ function renderPage(pg, main){
     main.append(pageHead(pg, 'Ergebnis abgeben', 'Speichere oder übermittle deinen Stand und kehre zur Insel Systemia zurück!'));
     main.append(h('div', {class:'stamp-card'},
       h('h3', {style:'font-size:20px'}, st.star1 ? '🏅 Stations-Stempel & Boots-Upgrade freigeschaltet!' : '🏅 Dein Stations-Stempel (noch in Arbeit)'),
-      h('div', {class:'star-list'},
-        h('div', {class:'star-item' + (st.star1 ? ' on' : '')}, st.star1 ? '⭐' : '☆', h('span', {}, 'Stern 1: Alle Pflichtaufgaben erledigt')),
-        h('div', {class:'star-item' + (st.star2 ? ' on' : '')}, st.star2 ? '⭐' : '☆', h('span', {}, `Stern 2: Mindestens 80 % Punkte (${st.pctAuto} %)`)),
-        h('div', {class:'star-item' + (st.star3 ? ' on' : '')}, st.star3 ? '⭐' : '☆', h('span', {}, 'Stern 3: Zusatzaufgabe geschafft')))));
+      ENH() ? ENH().renderStarBreakdown(st) : h('div', {class:'star-list'},
+        h('div', {class:'star-item' + (st.star1 ? ' on' : '')}, st.star1 ? '⭐' : '☆', h('span', {}, `${st.stars}/5 Sterne`)))));
     const box = h('section', {class:'task'});
     box.append(h('div', {class:'row', style:'gap:18px'},
       h('span', {class:'lottie-slot', html:s.pct >= 80 ? SVG_STAR : SVG_CHECK}),
@@ -2667,23 +2884,82 @@ function renderPage(pg, main){
   }
 
   const box = taskBlock(pg.task, pg.part, pg.zusatz ? 'Zusatz ⭐' : 'Aufgabe', pg.prompt || TASKS[pg.task].prompt);
-  if (pg.buckets){
-    box.append(sortTask(pg.task, pg.part, {buckets:pg.buckets, cards:pg.cards, tips:pg.tips}));
-  } else if (pg.segments){
-    box.append(gapTask(pg.task, pg.part, {segments:pg.segments, bank:pg.bank, tips:pg.tips}));
-  } else if (pg.options){
-    box.append(mcTask(pg.task, pg.part, {q:pg.q, options:pg.options, correct:pg.correct, good:pg.good, bad:pg.bad}));
-  } else if (pg.opts){
-    box.append(checkList(pg.task, pg.part, {opts:pg.opts, tips:pg.tips}));
-  } else if (pg.items){
-    box.append(rateTask(pg.task, pg.part, {items:pg.items}));
-  } else if (pg.min != null){
-    box.append(textTask(pg.task, pg.part, {min:pg.min, starters:pg.starters, tips:pg.tips}));
-  } else if (pg.simKey){
-    const makeFn = SIMULATORS[pg.simKey];
-    const stepList = SIMULATORS[pg.simKey + 'Steps'];
-    box.append(stepsTask(pg.task, pg.part, {make:makeFn, steps:() => stepList}));
+  const bodySlot = h('div', {style:'display:flex;flex-direction:column;gap:18px'});
+  const hasLevelSwitch = !!(pg.buckets || pg.segments || pg.options || pg.opts || pg.min != null || pg.simKey);
+
+  function renderTaskBody(lvOverride){
+    bodySlot.innerHTML = '';
+    const tObj = T(pg.task), pObj = P(pg.task, pg.part);
+    const level = lvOverride || (ENH() ? ENH().getTaskLevel(tObj, pObj) : 'standard');
+    const onSwitchLevel = newLv => {
+      if (ENH()) ENH().setTaskLevel(tObj, pObj, newLv);
+      touch(pg.task); saveState();
+      renderPageWithNewLevel(newLv);
+    };
+    const common = { level, onSwitchLevel };
+    if (pg.buckets){
+      bodySlot.append(sortTask(pg.task, pg.part, Object.assign({buckets:pg.buckets, cards:pg.cards, tips:pg.tips}, common)));
+    } else if (pg.segments){
+      bodySlot.append(gapTask(pg.task, pg.part, Object.assign({segments:pg.segments, bank:pg.bank, tips:pg.tips}, common)));
+    } else if (pg.options){
+      bodySlot.append(mcTask(pg.task, pg.part, Object.assign({q:pg.q, options:pg.options, correct:pg.correct, good:pg.good, bad:pg.bad}, common)));
+    } else if (pg.opts){
+      bodySlot.append(checkList(pg.task, pg.part, Object.assign({opts:pg.opts, tips:pg.tips}, common)));
+    } else if (pg.items){
+      bodySlot.append(rateTask(pg.task, pg.part, {items:pg.items}));
+    } else if (pg.min != null){
+      bodySlot.append(textTask(pg.task, pg.part, {min:pg.min, starters:pg.starters, tips:pg.tips}));
+    } else if (pg.simKey){
+      const makeFn = SIMULATORS[pg.simKey];
+      const stepList = SIMULATORS[pg.simKey + 'Steps'];
+      bodySlot.append(stepsTask(pg.task, pg.part, Object.assign({make:makeFn, steps:() => stepList}, common)));
+    }
   }
+
+  let levelBarEl = null;
+  function renderPageWithNewLevel(newLv){
+    const tObj = T(pg.task), pObj = P(pg.task, pg.part);
+    if (ENH()) ENH().setTaskLevel(tObj, pObj, newLv);
+    if (levelBarEl && levelBarEl.parentElement) levelBarEl.remove();
+    if (hasLevelSwitch && ENH()){
+      levelBarEl = ENH().mountLevelBar(box, {
+        level: newLv,
+        done: isSolvedInLevel(pObj, newLv),
+        onChange: lv => {
+          ENH().setTaskLevel(tObj, pObj, lv);
+          touch(pg.task); saveState();
+          renderPageWithNewLevel(lv);
+        },
+        onUpgrade: nextLv => {
+          ENH().setTaskLevel(tObj, pObj, nextLv);
+          saveState();
+          renderPageWithNewLevel(nextLv);
+        }
+      });
+    }
+    renderTaskBody(newLv);
+  }
+
+  box.append(bodySlot);
+  if (hasLevelSwitch && ENH()){
+    const tObj = T(pg.task), pObj = P(pg.task, pg.part);
+    const initLv = ENH().getTaskLevel(tObj, pObj);
+    levelBarEl = ENH().mountLevelBar(box, {
+      level: initLv,
+      done: isSolvedInLevel(pObj, initLv),
+      onChange: lv => {
+        ENH().setTaskLevel(tObj, pObj, lv);
+        touch(pg.task); saveState();
+        renderPageWithNewLevel(lv);
+      },
+      onUpgrade: nextLv => {
+        ENH().setTaskLevel(tObj, pObj, nextLv);
+        saveState();
+        renderPageWithNewLevel(nextLv);
+      }
+    });
+  }
+  renderTaskBody();
   main.append(box);
   if (pg.merke) main.append(merkeBox(pg.merke.title, pg.merke.sentences));
   main.append(pager(pg));
@@ -2722,7 +2998,11 @@ function refreshNav(){
   const bar = $('#bar'); if (bar){ bar.style.width = s.pct + '%'; if (bar.parentElement) bar.parentElement.setAttribute('aria-valuenow', String(s.pct)); }
   const lbl = $('#bar-lbl'); if (lbl) lbl.textContent = `${s.done} von ${s.total} Pflichtaufgaben`;
   const zl = $('#bar-zus'); if (zl) zl.textContent = s.zusDone ? `⭐ ${s.zusDone} Zusatz` : '';
-  const sp = $('#stars-pill'); if (sp) sp.textContent = `${'⭐'.repeat(st.count)}${'☆'.repeat(3 - st.count)} (${st.count}/3)`;
+  const sp = $('#stars-pill');
+  if (sp){
+    const sc = st.stars != null ? st.stars : st.count;
+    sp.textContent = `${'⭐'.repeat(sc)}${'☆'.repeat(5 - sc)} (${sc}/5${st.note ? ' · Note ' + st.note : ''})`;
+  }
 }
 function go(id){
   ladders = [];
@@ -2799,20 +3079,23 @@ function startScreen(){
   box.append(h('div', {class:'start-head'}, h('span', {class:'lottie-slot', html:SVG_STAR}),
     h('h1', {}, h('small', {}, `Informatik · Kapitel ${LESSON.id}`), LESSON.shortTitle)),
     h('p', {}, LESSON.startText));
-  const fK = h('input', {id:'klasse', placeholder:'z. B. 5b', maxlength:'6', autocomplete:'off'});
+  const klassePicker = CLS() ? CLS().buildKlasseField('klasse', '') : null;
+  const fK = klassePicker ? null : h('input', {id:'klasse', placeholder:'z. B. 5b', maxlength:'6', autocomplete:'off'});
   const fV = h('input', {id:'vorname', placeholder:'z. B. Lisa', maxlength:'30', autocomplete:'off'});
   const fI = h('input', {id:'initial', placeholder:'z. B. M', maxlength:'2', autocomplete:'off'});
   const err = h('p', {class:'msg bad'});
   const form = h('form', {style:'display:flex;flex-direction:column;gap:16px'},
     h('div', {class:'fields'},
-      h('label', {class:'field', for:'klasse'}, 'Klasse', fK),
+      h('label', {class:'field', for:'klasse'}, 'Klasse', klassePicker ? klassePicker.el : fK),
       h('label', {class:'field', for:'vorname'}, 'Vorname', fV),
       h('label', {class:'field', for:'initial'}, '1. Buchstabe Nachname', fI)),
     err, h('div', {class:'row'}, h('button', {class:'btn big', type:'submit'}, 'Los geht’s →')));
   form.addEventListener('submit', e => {
     e.preventDefault();
-    const k = fK.value.trim(), v = fV.value.trim(), i = fI.value.trim().replace('.', '').toUpperCase();
-    if (!k || !v || !i){ err.textContent = 'Bitte fülle alle drei Felder aus.'; return; }
+    const rawK = klassePicker ? klassePicker.getValue() : fK.value;
+    const k = CLS() ? CLS().normalizeKlasse(rawK) : rawK.trim();
+    const v = fV.value.trim(), i = fI.value.trim().replace('.', '').toUpperCase();
+    if (!k || !v || !i){ err.textContent = 'Bitte wähle deine Klasse und fülle Vorname sowie Initial aus.'; return; }
     S = freshState({klasse:k, vorname:v, initial:i}); saveState(); shell();
   });
   box.append(form); app.append(box);
@@ -2855,6 +3138,7 @@ window.KAP1_BUILD_LESSON = function(id, ctx){
     '<style>' + KAP1_CSS + '</style>\n</head>\n<body>\n' +
     '<a class="skip-link" href="#main">Zum Inhalt springen</a>\n<div id="app"></div>\n<div class="toast" id="toast" role="status" aria-live="polite"></div>\n' +
     '<script src="assets/vendor/gsap.min.js"><\/script>\n' +
+    '<script src="assets/lernpfad_enhance.js"><\/script>\n' +
     '<script>\n(function(){\n' +
     'const h = function(tag, attrs, ...kids){ const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})){ if (k === "class") e.className = v; else if (k === "html") e.innerHTML = v; else if (k.startsWith("on") && typeof v === "function") e.addEventListener(k.slice(2), v); else if (v === true) e.setAttribute(k, ""); else if (v !== false && v != null) e.setAttribute(k, v); } for (const c of kids.flat()){ if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); } return e; };\n' +
     'const SIMULATORS = ' + serializeSimulators() + ';\n' +

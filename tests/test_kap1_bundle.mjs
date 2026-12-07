@@ -319,4 +319,136 @@ const loadedBig = JSON.parse(gasEnv.doGet({ parameter: { action: 'load', id: '6a
 assert.equal(loadedBig.found, true);
 assert.equal(loadedBig.snapshot.stations['1.4'].tasks.w1.parts.text.text.length, 52000, 'Multi-chunk JSON must round-trip without truncation');
 
-console.log('[PASS] All Kapitel 1 bundle, QR (9/9), packaging, and future-proof Google Sheets migration tests passed!');
+// 6. v0.8.0: Enhance module (26 cloze tasks, 1-5 stars/grades, 5a-6f normalization) & Code.gs v4 features
+const enhSrc = fs.readFileSync(path.join(ROOT, 'assets', 'lernpfad_enhance.js'), 'utf8');
+const enhSb = { window: {} }; enhSb.window = enhSb;
+vm.runInNewContext(enhSrc, enhSb, { filename: 'assets/lernpfad_enhance.js' });
+
+assert.equal(enhSb.HVH_CLASSES.normalizeKlasse('Klasse 5 B'), '5b');
+assert.equal(enhSb.HVH_CLASSES.DEFAULT_CLASSES.length, 12, 'Should cover 5a-5f and 6a-6f');
+
+const textKeys = Object.keys(enhSb.HVH_DIFF_TEXTS);
+assert.equal(textKeys.length, 26, 'Must define all 26 Freitext->Cloze differentiations across Kap 0 & 1');
+for (const tk of textKeys) {
+  const spec = enhSb.HVH_DIFF_TEXTS[tk];
+  assert.ok(spec.cloze && Array.isArray(spec.cloze.segments) && Array.isArray(spec.cloze.bank), `${tk} needs cloze segments & bank`);
+  const gaps = spec.cloze.segments.filter(s => typeof s === 'object').map(s => s.gap);
+  assert.ok(gaps.length >= 2, `${tk} needs >=2 gaps`);
+  for (const g of gaps) {
+    assert.ok(spec.cloze.bank.includes(g), `${tk} bank missing gap word ${g}`);
+  }
+}
+
+const sampleTasks = [
+  { id: 't1', type: 'pflicht', max: 6 },
+  { id: 't2', type: 'pflicht', max: 6 },
+  { id: 'z1', type: 'zusatz', max: 0 }
+];
+// 6a. Pure Einsteiger capped at max 3 stars (Note 3)
+const rEinsteiger = enhSb.HVH_RATING.calcStationRating({
+  tasks: {
+    t1: { status: 'erledigt', level: 'einsteiger', parts: { p: { done: true, score: 6, max: 6 } } },
+    t2: { status: 'erledigt', level: 'einsteiger', parts: { p: { done: true, score: 6, max: 6 } } }
+  }
+}, sampleTasks);
+assert.ok(rEinsteiger.stars <= 3 && rEinsteiger.stars >= 2, `Pure einsteiger should yield 2-3 stars, got ${rEinsteiger.stars}`);
+assert.ok(rEinsteiger.note >= 3 && rEinsteiger.note <= 4);
+
+// 6b. Standard + Zusatz 100% no solutions -> 5 stars (Note 1)
+const rStd5 = enhSb.HVH_RATING.calcStationRating({
+  tasks: {
+    t1: { status: 'erledigt', level: 'standard', parts: { p: { done: true, score: 6, max: 6 } } },
+    t2: { status: 'erledigt', level: 'standard', parts: { p: { done: true, score: 6, max: 6 } } },
+    z1: { status: 'erledigt', level: 'standard', parts: { q: { done: true } } }
+  }
+}, sampleTasks);
+assert.equal(rStd5.stars, 5);
+assert.equal(rStd5.note, 1);
+
+// 6c. Profi 92% no solutions -> 5 stars (Note 1)
+const rProfi5 = enhSb.HVH_RATING.calcStationRating({
+  tasks: {
+    t1: { status: 'erledigt', level: 'profi', parts: { p: { done: true, score: 6, max: 6 } } },
+    t2: { status: 'erledigt', level: 'profi', parts: { p: { done: true, score: 5, max: 6 } } }
+  }
+}, sampleTasks);
+assert.equal(rProfi5.stars, 5);
+assert.equal(rProfi5.note, 1);
+
+// 6d. Blind-clicker + solutions -> 1-2 stars (Note 4-5) and no double-counting of guessCount
+const rGuess = enhSb.HVH_RATING.calcStationRating({
+  tasks: {
+    t1: { status: 'erledigt', level: 'standard', solutionCount: 2, guessCount: 3, parts: { p: { done: true, score: 2, max: 6, guessCount: 3 } } },
+    t2: { status: 'erledigt', level: 'standard', solutionCount: 1, guessCount: 2, parts: { p: { done: true, score: 2, max: 6, guessCount: 2 } } }
+  }
+}, sampleTasks);
+assert.equal(rGuess.guessCount, 5, 'guessCount must not double-count task + part guesses');
+assert.ok(rGuess.stars <= 2, `Blind-clicker should get <=2 stars, got ${rGuess.stars}`);
+
+// 6e. Legacy save without level field defaults safely to standard
+const rLegacy = enhSb.HVH_RATING.calcStationRating({
+  tasks: {
+    t1: { status: 'erledigt', parts: { p: { done: true, score: 5, max: 6 } } },
+    t2: { status: 'erledigt', parts: { p: { done: true, score: 5, max: 6 } } }
+  }
+}, sampleTasks);
+assert.ok(rLegacy.stars >= 4, `Legacy 83% should map to >=4 stars, got ${rLegacy.stars}`);
+
+// 6e-bis. Peeking / switching a solved Einsteiger task to Profi without re-solving must NOT inflate stars
+const peekTask1 = { status: 'erledigt', level: 'einsteiger', solvedLevel: 'einsteiger', parts: { p: { done: true, score: 6, max: 6, level: 'einsteiger', solvedLevel: 'einsteiger' } } };
+const peekTask2 = { status: 'erledigt', level: 'einsteiger', solvedLevel: 'einsteiger', parts: { p: { done: true, score: 6, max: 6, level: 'einsteiger', solvedLevel: 'einsteiger' } } };
+enhSb.HVH_DIFF.setTaskLevel(peekTask1, peekTask1.parts.p, 'profi');
+enhSb.HVH_DIFF.setTaskLevel(peekTask2, peekTask2.parts.p, 'profi');
+const rPeek = enhSb.HVH_RATING.calcStationRating({ tasks: { t1: peekTask1, t2: peekTask2 } }, sampleTasks);
+assert.ok(rPeek.stars <= 3, `Peeking Profi without solving must stay capped at <=3 stars, got ${rPeek.stars}`);
+assert.equal(rPeek.levels.einsteiger, 2);
+
+// 6f. Verify Kap 0 (0.1..0.6) & Kap 1 (1.1..1.7) include enhance script & feedback below simulator
+for (const k0Id of Object.keys(bundle)) {
+  const h0 = bundle[k0Id];
+  assert.ok(h0.includes('assets/lernpfad_enhance.js'), `Kap ${k0Id} must load lernpfad_enhance.js`);
+  assert.ok(h0.includes('root.append(box, simNode, fbEl'), `Kap ${k0Id} stepsTask must place fbEl below simNode`);
+  assert.ok(h0.includes('done: isSolvedInLevel(pObj, lv)'), `Kap ${k0Id} must pass isSolvedInLevel to mountLevelBar`);
+  const scripts0 = [...h0.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  new vm.Script(scripts0[scripts0.length - 1][1], { filename: `kap0-${k0Id}.html` });
+}
+for (const st of stations) {
+  const h1 = sandbox.KAP1_BUILD_LESSON(st.id, { earnedKap0: true });
+  assert.ok(h1.includes('assets/lernpfad_enhance.js'), `Kap ${st.id} must load lernpfad_enhance.js`);
+  assert.ok(h1.includes('root.append(box, sim.el, fbEl'), `Kap ${st.id} stepsTask must place fbEl below sim.el`);
+  assert.ok(h1.includes('done: isSolvedInLevel(pObj,'), `Kap ${st.id} must pass isSolvedInLevel to mountLevelBar`);
+}
+
+// 6g. Code.gs v4: new diagnostic columns, 5-star scale, history deduplication, Klassen-Übersicht, normalized class
+assert.ok(hdr2.includes('Ø Note (1–5)') && hdr2.includes('Niveau-Mix') && hdr2.includes('Diagnostik'), 'Diagnostic columns must be auto-inserted');
+assert.ok(sheetsMap['Leistungshistorie'] && sheetsMap['Leistungshistorie']._rows.length >= 2, 'Leistungshistorie must log progress');
+assert.ok(sheetsMap['Klassen-Übersicht'] && sheetsMap['Klassen-Übersicht']._rows.length >= 1, 'Klassen-Übersicht must be initialized');
+
+const v4Payload = {
+  starScale: 5,
+  schueler: { klasse: 'Klasse 5 B', vorname: 'Lisa', initial: 'M' },
+  einheiten: [
+    {
+      id: '1.1', status: 'done', sterne: 5, sterne_max: 5, note: 1, qualitaet_prozent: 95,
+      niveaus: { einsteiger: 0, standard: 2, profi: 2 }, rate_warnungen: 0, loesungshilfen: 0,
+      pflicht_erledigt: 4, pflicht_gesamt: 4, zusatz_erledigt: 1, punkte_prozent: 95,
+      roh_stand: {
+        student: { klasse: '5b', vorname: 'Lisa', initial: 'M' },
+        lastSavedAt: '2026-12-07T14:00:00.000Z',
+        tasks: { e1: { status: 'erledigt' }, g1: { status: 'erledigt' }, a1: { status: 'erledigt' }, w1: { status: 'erledigt' }, z1: { status: 'erledigt' } }
+      }
+    }
+  ]
+};
+const histBefore = sheetsMap['Leistungshistorie']._rows.length;
+const resV4 = JSON.parse(gasEnv.doPost({ postData: { contents: JSON.stringify(v4Payload) } }).getContent());
+assert.equal(resV4.ok, true);
+assert.equal(resV4.schuelerId, '5b|lisa|m', 'Class normalization must match existing 5b|lisa|m ID');
+const histAfter1 = sheetsMap['Leistungshistorie']._rows.length;
+assert.equal(histAfter1, histBefore + 1, 'Changed progress must append 1 history row');
+gasEnv.doPost({ postData: { contents: JSON.stringify(v4Payload) } });
+assert.equal(sheetsMap['Leistungshistorie']._rows.length, histAfter1, 'Identical re-sync must be deduplicated');
+const hdrV4 = legacyOverview._rows[0];
+assert.ok(legacyOverview._rows[1][hdrV4.indexOf('Sterne')].endsWith('/ ' + (resV4.stationsCount * 5)), 'Max stars must use 5-star scale');
+
+console.log('[PASS] All Kapitel 0/1 v0.8.0 differentiation, 5-star/grade, anti-guess, packaging, and Google Sheets v4 tests passed!');

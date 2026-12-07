@@ -8,9 +8,50 @@ Diese Anleitung erklärt Schritt für Schritt und ohne technisches Vorwissen, wi
 
 | Ziel | Empfohlener Weg | Aufwand |
 |---|---|---|
-| **Im Unterricht mit eigener Klasse nutzen** (Browser-Link für SuS, automatische Auswertung & Cloud-Spielstand) | **Teil 1 + Teil 2:** Eigener GitHub-Fork mit GitHub Pages + eigene Google-Tabelle | ca. 5–7 Minuten (einmalig) |
+| **Als HvH-Kollegin/Kollege der Jahrgänge 5 & 6 direkt mit deiner Klasse starten** (ohne eigene Technik-Einrichtung!) | **Teil 0 (Empfohlen):** Gemeinsame HvH-GitHub-Page + geteilte Schul-Tabelle mit Filteransichten nutzen | ca. 1 Minute |
+| **Für eine komplett eigene Schul-Instanz** (eigene GitHub Pages + eigene Google-Tabelle) | **Teil 1 + Teil 2:** Eigener GitHub-Fork mit GitHub Pages + eigene Google-Tabelle | ca. 5–7 Minuten (einmalig) |
 | **Offline / auf dem eigenen Rechner starten** (Windows, macOS oder Linux, z. B. zum Testen oder ohne Internet) | **Teil 3:** Fertiges Installationspaket von *GitHub Releases* herunterladen | ca. 1–2 Minuten |
 | **Inhalte verbessern, Aufgaben ergänzen oder Fehler melden** | **Teil 4:** Branch & Pull Request (oder direkte Mitarbeit im Team-Repo) | laufend |
+
+---
+
+## Teil 0: Gemeinsame Schul-Lernreise für alle 5er & 6er Klassen direkt nutzen (HvH-Kollegium)
+
+Wenn an eurer Schule bereits die zentrale GitHub-Pages-Seite (`https://hvh-hansen.github.io/informatik-lernreise/`) und die zugehörige Google-Tabelle eingerichtet sind, musst du **nichts selbst installieren oder forken**:
+
+### 1. Im Unterricht mit der Klasse starten
+1. Teile deinen Schülerinnen und Schülern den Link zur gemeinsamen Lernreise mit (z. B. über IServ, Teams oder als Browser-Lesezeichen):
+   `https://hvh-hansen.github.io/informatik-lernreise/`
+2. Beim Start wählen die Kinder zuerst **ihre Klasse (`5a`–`6f`)** im Dropdown-Feld aus und geben **Vorname** + **1. Buchstaben des Nachnamens** ein (z. B. `5c | Mia | K`).
+3. **Wichtig für Schul-PCs:** Erkläre den Kindern, dass sie sich beim nächsten Mal **exakt gleich** anmelden (z. B. immer ohne Spitzname und mit dem ersten Buchstaben des Nachnamens). Dann lädt die Lernreise ihren Spielstand automatisch aus dem Tabellenblatt `Spielstaende` nach – auch an einem anderen PC im Raum!
+
+### 2. Ergebnisse deiner eigenen Klasse im gemeinsamen Google Sheet auswerten
+Alle 5er- und 6er-Klassen laufen zentral in derselben Google-Tabelle zusammen, bleiben aber sauber getrennt:
+- **Reiter `Klassen-Übersicht`:** Zeigt automatisch pro Klasse (`5a`–`6f`) die Anzahl der aktiven Lernenden und die aktuelle **Ø Note (1–5)**.
+- **Reiter `Übersicht` mit Filteransicht nutzen (Wichtig im Kollegium!):**
+  - Damit ihr euch gegenseitig nicht den Filter verstellt, nutzt **Filteransichten** statt des normalen Filters:
+    1. Klicke im Menü auf **Daten → Filteransichten → Neue Filteransicht erstellen**.
+    2. Gib oben links als Namen z. B. `Klasse 5c` ein.
+    3. Klicke in der Spalte **`Klasse`** auf das Filter-Symbol und hake nur deine Klasse (z. B. `5c`) an.
+  - Ab sofort kannst du deine Filteransicht jederzeit unter **Daten → Filteransichten → Klasse 5c** mit einem Klick aufrufen, ohne andere Kolleginnen und Kollegen zu stören.
+- **Reiter `Leistungshistorie`:** Dokumentiert chronologisch jeden Leistungsstand-Fortschritt (Zeitstempel, Stempel, Sterne, Ø Note, Niveau-Mix, Lösungshilfen, Rate-Warnungen) – ideal für Fördergespräche, Lernentwicklungsberichte und Elternsprechtage.
+
+### 3. Pädagogische Steuerung im Unterricht (Differenzierung, 1–5 Sterne & Klick-Schutz)
+- **3-Stufen-Schalter pro Aufgabe (`Einsteiger · Standard · Profi`):**
+  - Kinder können bei jeder Aufgabe oben rechts zwischen drei Niveaus wechseln:
+    - 🌱 **Einsteiger:** Reduzierte Hürden (z. B. wird eine Freitextaufgabe automatisch zum geführten **Lückentext mit Wortbank**, Sortieraufgaben laufen im **1-Karte-Fokusmodus**, Checklisten markieren 1 Anker). Ideal zur Entlastung schwächerer Kinder ohne Blockade.
+    - 🧭 **Standard:** Reguläres Anforderungsniveau der Klasse 5/6 mit Wortspeicher/Satzanfängen.
+    - 🚀 **Profi:** Offener Transfer ohne vorangezeigte Satzstarter, freie Lückeneingabe und Fachbegriff-Check.
+  - Wer eine Aufgabe auf `Einsteiger` gelöst hat, kann sie jederzeit freiwillig auf `Standard` oder `Profi` verbessern, um mehr Sterne zu erreichen.
+- **1–5 Sterne = Schulnoten 1–5 (Note 6 wird nicht vergeben):**
+  - `5 ⭐ = Note 1 (Sehr gut)`: ≥ 90 % Qualität, mind. Standard/Profi, ohne Lösungshilfe
+  - `4 ⭐ = Note 2 (Gut)`: ≥ 75 % Qualität, alle Pflichtaufgaben erledigt
+  - `3 ⭐ = Note 3 (Befriedigend)`: ≥ 60 % Qualität oder solide `Einsteiger`-Bearbeitung
+  - `2 ⭐ = Note 4 (Ausreichend)`: ≥ 42 % Qualität (mit vielen Hilfen/Fehlversuchen)
+  - `1 ⭐ = Note 5 (Im Aufbau)`: begonnen / < 42 % (z. B. starkes Durchklicken oder Lösungshilfe-Spam)
+- **Schutz gegen blindes Herumklicken (`Diagnostik`):**
+  - Tipps kosten **keine** Punkte (ermutigen zum Lesen).
+  - Schnelles Falschklicken (< 2,5 Sek.) oder Fehlserien lösen automatisch eine kurze **3-Sekunden-Lesepause** + 1-Klick-Wechsel auf Tipp/Einsteiger aus und werden in der Spalte **`Diagnostik`** als `Rate-Warn.` gezählt.
 
 ---
 
@@ -93,7 +134,8 @@ Beim allerersten Bereitstellen zeigt Google eine Standard-Warnung, weil du das S
 3. Bearbeite in Station **0.1 Fachbegriffe** eine Aufgabe und schließe den Player über **Zurück zur Karte** (oder sende im Reiter *Abgeben* manuell).
 4. Prüfe deine Google-Tabelle – es werden automatisch zwei Tabellenblätter angelegt:
    - **`Übersicht` (Auswertung für die Lehrkraft – ohne JSON!):**
-     Zeigt je Kind übersichtlich `Schüler-ID`, `Klasse`, `Vorname`, `Initial`, Gesamt-Stempel, Gesamt-Sterne, den Status aller Stationen (`✓` erledigt mit `%` und Sternen, `◐` angefangen, `○` offen; neue Kapitel-Spalten werden automatisch ergänzt), gesammelte `Abzeichen` und `Letzte Abgabe`. Du kannst direkt in Google Sheets nach Klasse oder Namen filtern und sortieren.
+     Zeigt je Kind übersichtlich `Schüler-ID`, `Klasse`, `Vorname`, `Initial`, Gesamt-Stempel, Gesamt-Sterne (`0–5` je Station), `Ø Note (1–5)`, `Niveau-Mix` (`E:… · S:… · P:…`), `Diagnostik` (`Ø Qualität · Lösungshilfen · Rate-Warnungen`), den Status aller Stationen (`✓` erledigt mit `%`, Sternen, Note und Niveau), gesammelte `Abzeichen` und `Letzte Abgabe`. Über **Filteransichten** können mehrere Lehrkräfte gleichzeitig ihre eigenen Klassen filtern.
+   - **`Klassen-Übersicht` & `Leistungshistorie`:** Automatische Klassenstatistik (`5a`–`6f`) sowie chronologische Entwicklungshistorie je Kind.
    - **`Spielstaende` (Cloud-Speicher für Schul-PCs):**
      Speichert automatisch den vollständigen Arbeitsstand unter `klasse|vorname|initial`. Meldet sich ein Kind eine Woche später an einem **anderen** Schul-PC wieder exakt mit `Klasse + Vorname + Initial` an, lädt die Lernreise seinen Spielstand automatisch aus der Cloud und führt ihn intelligent zusammen (`mergeSnapshots`), sodass bereits erledigte Aufgaben niemals verloren gehen.
 

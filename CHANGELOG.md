@@ -5,6 +5,29 @@ Alle nennenswerten Änderungen an der **Informatik Lernreise** werden in dieser 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/) im Vorab-Stadium (`0.y.z`: neue Funktionsblöcke erhöhen `minor`, Fehlerbehebungen und Dokumentations-Updates erhöhen `patch`).
 
 <!-- AUTO-CHANGELOG:START -->
+## [0.8.0] - 2026-12-07
+
+### Hinzugefügt
+- **Dreifachdifferenzierung pro Aufgabe (`assets/lernpfad_enhance.js`, `index.html`, `kap1_lessons.js`):**
+  - Gut sichtbarer 3-Stufen-Schalter (`Einsteiger · Standard · Profi`) im Aufgabenkopf für alle interaktiven Aufgaben in Kapitel 0 (`0.1`–`0.6`) und Kapitel 1 (`1.1`–`1.7`).
+  - Alle **26 Freitextaufgaben** wandeln sich im Modus `Einsteiger` automatisch in geführte Lückentexte mit Wortbank, zeigen auf `Standard` Satzanfänge & Wortspeicher direkt an und fordern auf `Profi` offenen Transfer inkl. Live-Fachbegriff-Check.
+  - Sortier-, Lückentext-, MC-, Checklisten-, Reihenfolge- (`0.3`) und Simulator-Aufgaben passen Hilfsgerüste je Niveau an (z. B. 1-Karte-Fokusmodus auf `Einsteiger`, freie Lückeneingabe auf `Profi`).
+- **1–5-Sterne-System gekoppelt an Noten 1–5 (`assets/lernpfad_enhance.js`, `index.html`, `kap1_lessons.js`):**
+  - Transparente Leistungsbewertung (`5 ⭐ = Note 1` bis `1 ⭐ = Note 5`, ohne Note 6) aus Pflichterfüllung, Erstversuchs-Genauigkeit, gewähltem Niveau, Zusatzaufgaben sowie Selbstständigkeit (Tipps kosten 0 Punkte; Lösungshilfen & Rate-Warnungen wirken diagnostisch).
+- **Klick-Schutz gegen blindes Durchklicken (`createAntiGuessGuard`):**
+  - Erkennt schnelles Falschklicken (< 2,5 s) und Fehlserien (≥ 2), aktiviert eine kurze 3-Sekunden-Lesepause, bietet 1-Klick-Wechsel auf Tipp oder `Einsteiger` und erfasst `Rate-Warnungen` für die Diagnostik.
+- **Öffnung für alle 5er- und 6er-Klassen & Google Sheets v4 (`google_apps_script/Code.gs`, `config.js`, `config.example.js`, Anleitungen):**
+  - Klassen-Auswahl `5a`–`6f` (mit Normalisierung `Klasse 5 B` → `5b`), Erhalt aller Bestandsdaten, neue Spalten (`Ø Note (1–5)`, `Niveau-Mix`, `Diagnostik`) in `Übersicht` sowie neue Tabellenblätter **`Leistungshistorie`** (mit Deduplizierung) und **`Klassen-Übersicht`** (mit Live-Formeln).
+  - Neue Kollegiums-Anleitung (Teil 0: gemeinsame Nutzung mit Filteransichten) & Admin-Upgrade-Checkliste in `ANLEITUNG_Google_Sheets_Anbindung.md`.
+
+### Geändert
+- **Direkte Rückmeldung unterhalb der Aufgaben (`index.html`, `kap1_lessons.js`):**
+  - Einheitliche `.task-fb`-Rückmeldungsbox direkt unter dem `Prüfen`-/`Speichern`-Button bzw. direkt unterhalb der Simulatoren (`sim.el`) statt oberhalb, inklusive automatischem `scrollIntoView({ block: 'nearest' })`.
+
+### Behoben
+- **Sichtbarkeit von Rückmeldungen bei gescrolltem Bildschirm:** Verhindert übersehene grüne Bestätigungen oberhalb von Aufgaben und Simulatoren.
+- **Doppel-Zählung beim Sync & Klassen-Schreibweisen:** Einheitliche Klassen-Normalisierung verhindert doppelte Schülerzeilen bei Varianten wie `5b` vs. `5 B`.
+
 ## [0.7.0] - 2026-12-05 (`d095037`)
 
 ### Hinzugefügt

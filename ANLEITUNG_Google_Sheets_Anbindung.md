@@ -45,13 +45,27 @@ Damit alle Auswertungen der Kinder automatisch zentral in einer Google-Tabelle l
 
 ---
 
-## Update auf eine neue Version von `Code.gs`
+## Update auf eine neue Version von `Code.gs` (inkl. Upgrade auf v0.8.0 für alle 5er/6er-Klassen)
 
 Falls du `Code.gs` schon früher bereitgestellt hast, musst du die URL in `config.js` **nicht** ändern – aktualisiere einfach die bestehende Bereitstellung:
 
-1. In deiner Google-Tabelle auf **Erweiterungen → Apps Script** gehen, den Code durch das neue `google_apps_script/Code.gs` ersetzen und speichern (`Strg + S`).
-2. Rechts oben auf **Bereitstellen → Bereitstellungen verwalten** klicken.
-3. Bei deiner aktiven Bereitstellung auf das **Stift-Symbol (Bearbeiten)** klicken, unter **Version** auf **Neue Version** stellen und auf **Bereitstellen** klicken. Fertig!
+### Admin-Checkliste: Bestehende Instanz sicher upgraden (ohne Datenverlust)
+1. **Sicherheitskopie der Google-Tabelle anlegen (10 Sek.):**
+   - Öffne deine bestehende Google-Tabelle und wähle **Datei → Kopie erstellen** (als Backup vor dem Schema-Upgrade).
+2. **`Code.gs` aktualisieren:**
+   - Gehe in deiner Produktiv-Tabelle auf **Erweiterungen → Apps Script**.
+   - Ersetze den kompletten Code durch die neue [`google_apps_script/Code.gs`](google_apps_script/Code.gs) und speichere (`Strg + S`).
+3. **Bestehende Web-App auf „Neue Version“ umstellen (URL bleibt gleich!):**
+   - Klicke rechts oben auf **Bereitstellen → Bereitstellungen verwalten**.
+   - Klicke bei deiner aktiven Bereitstellung auf das **Stift-Symbol (Bearbeiten)**, stelle unter **Version** auf **Neue Version** und klicke auf **Bereitstellen**.
+   - **Wichtig:** Lege *keine* komplett neue Bereitstellung an – sonst ändert sich die Web-App-URL und du müsstest `config.js` neu eintragen.
+4. **Bestandsdaten & neue Reiter prüfen:**
+   - Alle bisherigen Schülerzeilen, eigene Notizspalten (z. B. `Lehrkraft-Notiz`) und alle gespeicherten Spielstände in **`Spielstaende`** bleiben **100 % erhalten** (`5b|lisa|m` etc. werden unverändert weitergeführt).
+   - Alte 3-Sterne-Stände werden beim nächsten Sync automatisch und verlustfrei in die neue **1–5-Sterne-/Notenskala** übersetzt.
+   - In **`Übersicht`** werden automatisch `Ø Note (1–5)`, `Niveau-Mix` und `Diagnostik` ergänzt; zusätzlich entstehen die Reiter **`Leistungshistorie`** und **`Klassen-Übersicht`** (inkl. Klassen-Dropdown `5a`–`6f` auf GitHub Pages).
+5. **Kollegium freischalten (DSGVO beachten):**
+   - Gib die Google-Tabelle über **Freigeben** gezielt nur für die **Google-Konten der unterrichtenden Fachkolleginnen und -kollegen** frei (niemals „Jeder mit dem Link“!).
+   - Weise Kolleginnen und Kollegen auf **Daten → Filteransichten** hin (siehe [`ANLEITUNG_Kollegium_Einrichtung.md`](ANLEITUNG_Kollegium_Einrichtung.md) Teil 0), damit alle gleichzeitig ihre Klasse auswerten können.
 
 > [!NOTE]
 > **Bestandsdaten & zukünftige Kapitel:** Beim Update bleiben alle bisherigen Schülerzeilen, Grunddaten, Spielstände in `Spielstaende` und eventuelle eigene Zusatzspalten (z. B. Notizen) vollständig erhalten. Neue Kapitel-Spalten (`1.1–1.7` sowie später `2.x+`) werden automatisch vor `Abzeichen` ergänzt, ohne dass sich deine Web-App-URL in `config.js` ändert.
