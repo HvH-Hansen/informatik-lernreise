@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an der **Informatik Lernreise** werden in dieser 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), und dieses Projekt folgt [Semantic Versioning 2.0.0](https://semver.org/lang/de/) im Vorab-Stadium (`0.y.z`: neue Funktionsblöcke erhöhen `minor`, Fehlerbehebungen und Dokumentations-Updates erhöhen `patch`).
 
 <!-- AUTO-CHANGELOG:START -->
+## [0.8.2] - 2026-12-11 (`331f2f5`)
+
+### Behoben
+- **fix(start):** Start_Lernreise.command als ausführbar markieren
+
 ## [0.8.1] - 2026-12-07
 
 ### Behoben

@@ -1,5 +1,5 @@
 Name:           informatik-lernreise
-Version:        0.8.1
+Version:        0.8.2
 Release:        1%{?dist}
 Summary:        Interaktive Informatik-Lernreise & Lernwelt (Klasse 5/6)
 

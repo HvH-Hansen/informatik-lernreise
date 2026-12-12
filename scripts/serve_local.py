@@ -20,7 +20,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-APP_VERSION = "0.8.1"
+APP_VERSION = "0.8.2"
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
